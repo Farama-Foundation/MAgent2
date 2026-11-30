@@ -4,7 +4,7 @@ firstpage:
 lastpage:
 ---
 
-```{project-logo} _static/img/magent2-text.png
+```{project-logo} _static/img/magent2-text-transparent.png
 :alt: MAgent2 Logo
 :class: farama-black-logo-invert
 ```
