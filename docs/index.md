@@ -6,6 +6,7 @@ lastpage:
 
 ```{project-logo} _static/img/magent2-text.png
 :alt: MAgent2 Logo
+:class: farama-black-logo-invert
 ```
 
 ## MAgent2 is a library for the creation of environments where large numbers of pixel agents in a gridworld interact in battles or other competitive scenarios.
@@ -21,7 +22,7 @@ MAgent2 is a maintained fork of the original [MAgent](https://github.com/geek-ai
 Install using pip: `pip install magent2`
 
 ## Requirements
-MAgent2 supports Linux and macOS and Python 3.7+.
+MAgent2 supports Linux and macOS.
 
 ## References
 If you use this in your research, please cite the original paper:
