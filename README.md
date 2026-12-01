@@ -2,7 +2,7 @@
 [![PyPI Version](https://img.shields.io/pypi/v/magent2)](https://pypi.org/project/magent2)
 
 <p align="center">
-    <img src="https://raw.githubusercontent.com/Farama-Foundation/MAgent2/main/MAgent2-text.png" width="500px"/>
+    <img src="https://raw.githubusercontent.com/Farama-Foundation/MAgent2/main/readme-logo-grey.png" width="500px"/>
 </p>
 
 MAgent2 is a library for the creation of environments where large numbers of pixel agents in a gridworld interact in battles or other competitive scenarios.
