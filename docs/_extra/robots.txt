@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://magent2.farama.org/sitemap.xml
