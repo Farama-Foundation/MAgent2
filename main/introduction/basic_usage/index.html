@@ -310,6 +310,32 @@
 </pre></div>
 </div>
 </section>
+<section id="parallel-api">
+<h2>Parallel API<a class="headerlink" href="#parallel-api" title="Link to this heading">¶</a></h2>
+<p>If your policy or training setup chooses actions for every agent at once, use an
+environment’s <code class="docutils literal notranslate"><span class="pre">parallel_env()</span></code> constructor. Each call to <code class="docutils literal notranslate"><span class="pre">step()</span></code> accepts a
+dictionary with one action per active agent and returns dictionaries of
+observations, rewards, terminations, truncations, and infos:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">magent2.environments.battle</span><span class="w"> </span><span class="kn">import</span> <span class="n">parallel_env</span>
+
+<span class="n">env</span> <span class="o">=</span> <span class="n">parallel_env</span><span class="p">(</span><span class="n">max_cycles</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
+<span class="n">observations</span><span class="p">,</span> <span class="n">infos</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+
+<span class="k">while</span> <span class="n">env</span><span class="o">.</span><span class="n">agents</span><span class="p">:</span>
+    <span class="c1"># Replace the sampled actions with actions from your policy.</span>
+    <span class="n">actions</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">agent</span><span class="p">:</span> <span class="n">env</span><span class="o">.</span><span class="n">action_space</span><span class="p">(</span><span class="n">agent</span><span class="p">)</span><span class="o">.</span><span class="n">sample</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">agent</span> <span class="ow">in</span> <span class="n">env</span><span class="o">.</span><span class="n">agents</span>
+    <span class="p">}</span>
+    <span class="n">observations</span><span class="p">,</span> <span class="n">rewards</span><span class="p">,</span> <span class="n">terminations</span><span class="p">,</span> <span class="n">truncations</span><span class="p">,</span> <span class="n">infos</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">actions</span><span class="p">)</span>
+
+<span class="n">env</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The observation dictionary contains the latest observation for each active
+agent. Pass it to your policy and use the returned <code class="docutils literal notranslate"><span class="pre">actions</span></code> dictionary in the
+same way.</p>
+</section>
 <section id="demo">
 <h2>Demo<a class="headerlink" href="#demo" title="Link to this heading">¶</a></h2>
 <p>Run a demo using PettingZoo’s <a class="reference external" href="https://github.com/Farama-Foundation/PettingZoo/blob/master/pettingzoo/utils/random_demo.py"><code class="docutils literal notranslate"><span class="pre">random_demo</span></code></a> function which implements this workflow with random policies:</p>
@@ -401,6 +427,7 @@
 <li><a class="reference internal" href="#">Basic Usage</a><ul>
 <li><a class="reference internal" href="#initializing-environments">Initializing Environments</a></li>
 <li><a class="reference internal" href="#interaction-workflow">Interaction Workflow</a></li>
+<li><a class="reference internal" href="#parallel-api">Parallel API</a></li>
 <li><a class="reference internal" href="#demo">Demo</a></li>
 <li><a class="reference internal" href="#creating-new-environments">Creating New Environments</a></li>
 </ul>
