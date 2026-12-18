@@ -222,9 +222,11 @@ class magent_parallel_env(ParallelEnv):
         state = np.copy(self.base_state)
 
         for handle in self._all_handles:
-            view, features = self.env.get_observation(handle)
-
             pos = self.env.get_pos(handle)
+            if len(pos) == 0:
+                # a group with no agents left (e.g. at the end of an episode) leaves its channels empty
+                continue
+            view, features = self.env.get_observation(handle)
             pos_x, pos_y = zip(*pos)
             state[pos_x, pos_y, 1 + handle.value * 2] = 1
             state[pos_x, pos_y, 2 + handle.value * 2] = view[
