@@ -66,7 +66,7 @@ e2 = Event(b, 'attack', c)
 config.add_reward_rule(e1 & e2, receiver=[a, b], value=[1, 1])
 ```
 
-See [python/magent/builtin/config]() for more examples.
+See [python/magent/builtin/config](../python/magent/builtin/config/) for more examples.
 Of course, you can also write your own reward rules in the control logic in python code.
 
 ## Game loop & Model parallelism
@@ -115,8 +115,8 @@ python examples/api_demo.py
 In this environment, predators are pursuing preys. Predators can get rewards by attacking preys.
 The predators and preys are trained by Deep Q-Network.
 After training, predators learn to lock preys by cooperating with each other.
-See the source file [api_demo.py]() to know the basic api and workload of MAgent.
-See also [train_pursuit.py]() to know how the above agents are trained.
+See the source file [api_demo.py](../examples/api_demo.py) to know the basic api and workload of MAgent.
+See also [train_pursuit.py](../examples/train_pursuit.py) to know how the above agents are trained.
 
 ## Watch video
 
