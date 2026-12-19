@@ -1,4 +1,4 @@
-[![Python](https://img.shields.io/pypi/pyversions/magent2.svg)](https://badge.fury.io/py/magent2)
+[![Python](https://img.shields.io/pypi/pyversions/magent2.svg)](https://pypi.org/project/magent2/)
 [![PyPI Version](https://img.shields.io/pypi/v/magent2)](https://pypi.org/project/magent2)
 
 <p align="center">
