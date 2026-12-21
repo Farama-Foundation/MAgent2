@@ -1,6 +1,20 @@
 import importlib
 
+import pytest
+from pettingzoo import make
+from pettingzoo.utils.env import AECEnv, ParallelEnv
+
 import magent2
+
+
+ENVIRONMENT_IDS = (
+    "adversarial_pursuit-v4",
+    "battle-v4",
+    "battlefield-v5",
+    "combined_arms-v6",
+    "gather-v5",
+    "tiger_deer-v4",
+)
 
 
 def test_version():
@@ -25,3 +39,22 @@ def test_import_environments():
             importlib.import_module(f"magent2.environments.{env}")
         except ImportError:
             assert False, f"{env} should be importable"
+
+
+@pytest.mark.parametrize("environment_id", ENVIRONMENT_IDS)
+@pytest.mark.parametrize("api, env_type", [("aec", AECEnv), ("parallel", ParallelEnv)])
+def test_make_environments(environment_id, api, env_type):
+    env = make(api, f"magent2/{environment_id}", max_cycles=1)
+    try:
+        assert isinstance(env, env_type)
+        assert env.metadata["name"] == environment_id.replace("-v", "_v")
+        env.reset(seed=42)
+        if api == "aec":
+            agent = env.agent_selection
+            env.step(env.action_space(agent).sample())
+        else:
+            actions = {agent: env.action_space(agent).sample() for agent in env.agents}
+            _, _, _, truncations, _ = env.step(actions)
+            assert all(truncations.values())
+    finally:
+        env.close()
