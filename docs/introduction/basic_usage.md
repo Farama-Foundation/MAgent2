@@ -2,12 +2,16 @@
 
 ## Initializing Environments
 
-The environments in MAgent2 are implemented using [PettingZoo](https://github.com/Farama-Foundation/PettingZoo). They can be initialized by calling their `env()` method and passing desired parameters:
+The environments in MAgent2 are implemented using [PettingZoo](https://github.com/Farama-Foundation/PettingZoo). Import MAgent2 to register its environments, then initialize one with PettingZoo's `make()` function:
 
 ```python
-from magent2.environments import battle_v4
-env = battle_v4.env(map_size=16, render_mode='human')
+import magent2
+from pettingzoo import make
+
+env = make("aec", "magent2/battle-v4", map_size=16, render_mode="human")
 ```
+
+Pass `"parallel"` instead of `"aec"` to create the parallel version of an environment. The previous module-based API remains available for compatibility.
 
 ## Interaction Workflow
 
@@ -17,18 +21,49 @@ Interacting with the environment involves iterating through the agents, pulling 
 env.reset()
 for agent in env.agent_iter():
     observation, reward, termination, truncation, info = env.last()
-    action = policy(observation, agent)
+    action = None if termination or truncation else env.action_space(agent).sample()
     env.step(action)
+env.close()
 ```
+
+## Parallel API
+
+If your policy or training setup chooses actions for every agent at once, pass
+`"parallel"` to `make()`. Each call to `step()` accepts a
+dictionary with one action per active agent and returns dictionaries of
+observations, rewards, terminations, truncations, and infos:
+
+```python
+import magent2
+from pettingzoo import make
+
+env = make("parallel", "magent2/battle-v4", max_cycles=200)
+observations, infos = env.reset(seed=42)
+
+while env.agents:
+    # Replace the sampled actions with actions from your policy.
+    actions = {
+        agent: env.action_space(agent).sample()
+        for agent in env.agents
+    }
+    observations, rewards, terminations, truncations, infos = env.step(actions)
+
+env.close()
+```
+
+The observation dictionary contains the latest observation for each active
+agent. Pass it to your policy and use the returned `actions` dictionary in the
+same way.
 
 ## Demo
 
 Run a demo using PettingZoo's [`random_demo`](https://github.com/Farama-Foundation/PettingZoo/blob/master/pettingzoo/utils/random_demo.py) function which implements this workflow with random policies:
 ```python
-from magent2.environments import battle_v4
+import magent2
+from pettingzoo import make
 from pettingzoo.utils import random_demo
 
-env = battle_v4.env(render_mode='human')
+env = make("aec", "magent2/battle-v4", render_mode="human")
 random_demo(env, render=True, episodes=1)
 ```
 

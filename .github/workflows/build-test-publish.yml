@@ -22,10 +22,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ ubuntu-24.04, ubuntu-24.04-arm, macos-26 ]
-        python: [ 311, 312, 313, 314 ]
+        os: [ ubuntu-latest, ubuntu-24.04-arm, macos-latest ]
+        # Keep the full Python matrix on non-PR runs.
+        python: ${{ fromJSON(github.event_name == 'pull_request' && '[311,314]' || '[311,312,313,314]') }}
         include:
-        - os: ubuntu-24.04
+        - os: ubuntu-latest
           platform-name: Linux x64
           wheel-platform: manylinux_x86_64
           artifact-platform: linux
@@ -33,7 +34,7 @@ jobs:
           platform-name: Linux ARM64
           wheel-platform: manylinux_aarch64
           artifact-platform: linux
-        - os: macos-26
+        - os: macos-latest
           platform-name: macOS ARM64
           wheel-platform: macosx_arm64
           artifact-platform: macos
@@ -41,7 +42,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
     - name: Build ${{ matrix.platform-name }} wheels
-      uses: pypa/cibuildwheel@v4.2.1
+      uses: pypa/cibuildwheel@v4.4.0
       env:
         CIBW_BUILD: cp${{ matrix.python }}-${{ matrix.wheel-platform }}
         CIBW_ARCHS: auto
@@ -59,10 +60,11 @@ jobs:
     - build-wheels
     strategy:
       matrix:
-        os: [ ubuntu-24.04, ubuntu-24.04-arm, macos-26 ]
-        python-version: [ '3.11', '3.12', '3.13', '3.14' ]
+        os: [ ubuntu-latest, ubuntu-24.04-arm, macos-latest ]
+        # Keep the full Python matrix on non-PR runs.
+        python-version: ${{ fromJSON(github.event_name == 'pull_request' && '["3.11","3.14"]' || '["3.11","3.12","3.13","3.14"]') }}
         include:
-        - os: ubuntu-24.04
+        - os: ubuntu-latest
           architecture: x64
           platform-name: Linux x64
           artifact-pattern: dist-linux-cp*-manylinux_x86_64
@@ -70,7 +72,7 @@ jobs:
           architecture: arm64
           platform-name: Linux ARM64
           artifact-pattern: dist-linux-cp*-manylinux_aarch64
-        - os: macos-26
+        - os: macos-latest
           architecture: arm64
           platform-name: macOS ARM64
           artifact-pattern: dist-macos-cp*-macosx_arm64
@@ -121,7 +123,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        python-version: [ '3.11', '3.12', '3.13', '3.14' ]
+        # Keep the full Python matrix on non-PR runs.
+        python-version: ${{ fromJSON(github.event_name == 'pull_request' && '["3.11","3.14"]' || '["3.11","3.12","3.13","3.14"]') }}
         architecture: [ x64, arm64 ]
         include:
         - architecture: x64
@@ -158,7 +161,8 @@ jobs:
     - build-wheels-ms
     strategy:
       matrix:
-        python-version: [ '3.11', '3.12', '3.13', '3.14' ]
+        # Keep the full Python matrix on non-PR runs.
+        python-version: ${{ fromJSON(github.event_name == 'pull_request' && '["3.11","3.14"]' || '["3.11","3.12","3.13","3.14"]') }}
         architecture: [ x64, arm64 ]
         include:
         - architecture: x64

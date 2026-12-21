@@ -32,7 +32,12 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: 3.12
+          python-version: 3.13
+
+      - name: Update legacy docs theme references
+        run: |
+          sed -i 's|git+https://github.com/Farama-Foundation/Celshast#egg=furo|celshast|' docs/requirements.txt
+          sed -i 's|html_theme = "furo"|html_theme = "celshast"|' docs/conf.py
 
       - name: Install dependencies
         run: pip install -r docs/requirements.txt
@@ -51,6 +56,11 @@ jobs:
 
       - name: Build
         run: sphinx-build -b dirhtml -v docs _build
+
+      - name: Build Markdown
+        run: |
+          sphinx-build -b markdown -d _build/.doctrees docs _build_md
+          rsync -a --include='*/' --include='*.md' --exclude='*' --prune-empty-dirs _build_md/ _build/
 
       - name: Move 404
         run: mv _build/404/index.html _build/404.html
