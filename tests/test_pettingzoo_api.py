@@ -72,24 +72,34 @@ def test_seed(module, kwargs):
 
 @pytest.mark.parametrize("module, kwargs", ENV_CASES)
 def test_parallel_seed(module, kwargs):
-    parallel_seed_test(functools.partial(module.parallel_env, **kwargs), num_cycles=NUM_CYCLES)
+    parallel_seed_test(
+        functools.partial(module.parallel_env, **kwargs), num_cycles=NUM_CYCLES
+    )
 
 
 @pytest.mark.parametrize("module, kwargs", ENV_CASES)
 def test_state(module, kwargs):
     # state() is rebuilt after every agent step, which is slow with gather's ~500 agents
     num_cycles = 2 if module is gather_v5 else NUM_CYCLES
-    state_test(module.env(**kwargs), module.parallel_env(**kwargs), num_cycles=num_cycles)
+    state_test(
+        module.env(**kwargs), module.parallel_env(**kwargs), num_cycles=num_cycles
+    )
 
 
 @pytest.mark.parametrize(
     "module, kwargs",
-    [pytest.param(module, kwargs, id=name) for name, (module, kwargs) in ENVIRONMENTS.items()],
+    [
+        pytest.param(module, kwargs, id=name)
+        for name, (module, kwargs) in ENVIRONMENTS.items()
+    ],
 )
 def test_render(module, kwargs):
     render_test(functools.partial(module.env, **kwargs))
 
 
-@pytest.mark.parametrize("module", [pytest.param(module, id=name) for name, (module, _) in ENVIRONMENTS.items()])
+@pytest.mark.parametrize(
+    "module",
+    [pytest.param(module, id=name) for name, (module, _) in ENVIRONMENTS.items()],
+)
 def test_max_cycles(module):
     max_cycles_test(module)
