@@ -2,27 +2,39 @@
 
 ![image](environments/tiger_deer.gif)
 
-| Import             | `from magent2.environments import tiger_deer_v3`   |
-|--------------------|----------------------------------------------------|
-| Actions            | Discrete                                           |
-| Parallel API       | Yes                                                |
-| Manual Control     | No                                                 |
-| Agents             | `agents= [deer_[0-100], tiger_[0-19]]`             |
-| Agents             | 121                                                |
-| Action Shape       | (5),(9)                                            |
-| Action Values      | Discrete(5),(9)                                    |
-| Observation Shape  | (3,3,5), (9,9,5)                                   |
-| Observation Values | [0,2]                                              |
-| State Shape        | (45, 45, 5)                                        |
-| State Values       | (0, 2)                                             |
+| Environment ID     | `magent2/tiger_deer-v4`                |
+|--------------------|----------------------------------------|
+| Actions            | Discrete                               |
+| Parallel API       | Yes                                    |
+| Manual Control     | No                                     |
+| Agents             | `agents= [deer_[0-100], tiger_[0-19]]` |
+| Agents             | 121                                    |
+| Action Shape       | (5),(9)                                |
+| Action Values      | Discrete(5),(9)                        |
+| Observation Shape  | (3,3,5), (9,9,5)                       |
+| Observation Values | [0,2]                                  |
+| State Shape        | (45, 45, 5)                            |
+| State Values       | (0, 2)                                 |
 
 In tiger-deer, there are a number of tigers who are only rewarded for teaming up to take down the deer (two tigers must attack a deer in the same step to receive reward). If they do not eat the deer, they will slowly lose 0.1 HP each turn until they die. If they do eat the deer they regain 8
 health (they have 10 health to start). At the same time, the deer are trying to avoid getting attacked. Deer start with 5 HP, lose 1 HP when attacked, and regain 0.1 HP each turn. Deer should run from tigers and tigers should form small teams to take down deer.
 
+## Usage
+
+```python
+import magent2
+from pettingzoo import make
+
+env = make("aec", "magent2/tiger_deer-v4")
+parallel_env = make("parallel", "magent2/tiger_deer-v4")
+```
+
+The module-based `env()` and `parallel_env()` constructors remain available for compatibility.
+
 ## Arguments
 
 ```python
-tiger_deer_v3.env(map_size=45, minimap_mode=False, tiger_step_recover=-0.1, deer_attacked=-0.1, max_cycles=500, extra_features=False)
+make("aec", "magent2/tiger_deer-v4", map_size=45, minimap_mode=False, tiger_step_recover=-0.1, deer_attacked=-0.1, max_cycles=500, extra_features=False)
 ```
 
 `map_size`: Sets dimensions of the (square) map. Increasing the size increases the number of agents.  Minimum size is 10.

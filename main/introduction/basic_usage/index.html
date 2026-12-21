@@ -367,11 +367,14 @@
 <h1>Basic Usage<a class="headerlink" href="#basic-usage" title="Link to this heading">¶</a></h1>
 <section id="initializing-environments">
 <h2>Initializing Environments<a class="headerlink" href="#initializing-environments" title="Link to this heading">¶</a></h2>
-<p>The environments in MAgent2 are implemented using <a class="reference external" href="https://github.com/Farama-Foundation/PettingZoo">PettingZoo</a>. They can be initialized by calling their <code class="docutils literal notranslate"><span class="pre">env()</span></code> method and passing desired parameters:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">magent2.environments</span><span class="w"> </span><span class="kn">import</span> <span class="n">battle_v4</span>
-<span class="n">env</span> <span class="o">=</span> <span class="n">battle_v4</span><span class="o">.</span><span class="n">env</span><span class="p">(</span><span class="n">map_size</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">render_mode</span><span class="o">=</span><span class="s1">'human'</span><span class="p">)</span>
+<p>The environments in MAgent2 are implemented using <a class="reference external" href="https://github.com/Farama-Foundation/PettingZoo">PettingZoo</a>. Import MAgent2 to register its environments, then initialize one with PettingZoo’s <code class="docutils literal notranslate"><span class="pre">make()</span></code> function:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">magent2</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pettingzoo</span><span class="w"> </span><span class="kn">import</span> <span class="n">make</span>
+
+<span class="n">env</span> <span class="o">=</span> <span class="n">make</span><span class="p">(</span><span class="s2">"aec"</span><span class="p">,</span> <span class="s2">"magent2/battle-v4"</span><span class="p">,</span> <span class="n">map_size</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">render_mode</span><span class="o">=</span><span class="s2">"human"</span><span class="p">)</span>
 </pre></div>
 </div>
+<p>Pass <code class="docutils literal notranslate"><span class="pre">&quot;parallel&quot;</span></code> instead of <code class="docutils literal notranslate"><span class="pre">&quot;aec&quot;</span></code> to create the parallel version of an environment. The previous module-based API remains available for compatibility.</p>
 </section>
 <section id="interaction-workflow">
 <h2>Interaction Workflow<a class="headerlink" href="#interaction-workflow" title="Link to this heading">¶</a></h2>
@@ -379,20 +382,22 @@
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
 <span class="k">for</span> <span class="n">agent</span> <span class="ow">in</span> <span class="n">env</span><span class="o">.</span><span class="n">agent_iter</span><span class="p">():</span>
     <span class="n">observation</span><span class="p">,</span> <span class="n">reward</span><span class="p">,</span> <span class="n">termination</span><span class="p">,</span> <span class="n">truncation</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">last</span><span class="p">()</span>
-    <span class="n">action</span> <span class="o">=</span> <span class="n">policy</span><span class="p">(</span><span class="n">observation</span><span class="p">,</span> <span class="n">agent</span><span class="p">)</span>
+    <span class="n">action</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">termination</span> <span class="ow">or</span> <span class="n">truncation</span> <span class="k">else</span> <span class="n">env</span><span class="o">.</span><span class="n">action_space</span><span class="p">(</span><span class="n">agent</span><span class="p">)</span><span class="o">.</span><span class="n">sample</span><span class="p">()</span>
     <span class="n">env</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">action</span><span class="p">)</span>
+<span class="n">env</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 </pre></div>
 </div>
 </section>
 <section id="parallel-api">
 <h2>Parallel API<a class="headerlink" href="#parallel-api" title="Link to this heading">¶</a></h2>
-<p>If your policy or training setup chooses actions for every agent at once, use an
-environment’s <code class="docutils literal notranslate"><span class="pre">parallel_env()</span></code> constructor. Each call to <code class="docutils literal notranslate"><span class="pre">step()</span></code> accepts a
+<p>If your policy or training setup chooses actions for every agent at once, pass
+<code class="docutils literal notranslate"><span class="pre">&quot;parallel&quot;</span></code> to <code class="docutils literal notranslate"><span class="pre">make()</span></code>. Each call to <code class="docutils literal notranslate"><span class="pre">step()</span></code> accepts a
 dictionary with one action per active agent and returns dictionaries of
 observations, rewards, terminations, truncations, and infos:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">magent2.environments.battle</span><span class="w"> </span><span class="kn">import</span> <span class="n">parallel_env</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">magent2</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pettingzoo</span><span class="w"> </span><span class="kn">import</span> <span class="n">make</span>
 
-<span class="n">env</span> <span class="o">=</span> <span class="n">parallel_env</span><span class="p">(</span><span class="n">max_cycles</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
+<span class="n">env</span> <span class="o">=</span> <span class="n">make</span><span class="p">(</span><span class="s2">"parallel"</span><span class="p">,</span> <span class="s2">"magent2/battle-v4"</span><span class="p">,</span> <span class="n">max_cycles</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
 <span class="n">observations</span><span class="p">,</span> <span class="n">infos</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
 
 <span class="k">while</span> <span class="n">env</span><span class="o">.</span><span class="n">agents</span><span class="p">:</span>
@@ -413,10 +418,11 @@ same way.</p>
 <section id="demo">
 <h2>Demo<a class="headerlink" href="#demo" title="Link to this heading">¶</a></h2>
 <p>Run a demo using PettingZoo’s <a class="reference external" href="https://github.com/Farama-Foundation/PettingZoo/blob/master/pettingzoo/utils/random_demo.py"><code class="docutils literal notranslate"><span class="pre">random_demo</span></code></a> function which implements this workflow with random policies:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">magent2.environments</span><span class="w"> </span><span class="kn">import</span> <span class="n">battle_v4</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">magent2</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pettingzoo</span><span class="w"> </span><span class="kn">import</span> <span class="n">make</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pettingzoo.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">random_demo</span>
 
-<span class="n">env</span> <span class="o">=</span> <span class="n">battle_v4</span><span class="o">.</span><span class="n">env</span><span class="p">(</span><span class="n">render_mode</span><span class="o">=</span><span class="s1">'human'</span><span class="p">)</span>
+<span class="n">env</span> <span class="o">=</span> <span class="n">make</span><span class="p">(</span><span class="s2">"aec"</span><span class="p">,</span> <span class="s2">"magent2/battle-v4"</span><span class="p">,</span> <span class="n">render_mode</span><span class="o">=</span><span class="s2">"human"</span><span class="p">)</span>
 <span class="n">random_demo</span><span class="p">(</span><span class="n">env</span><span class="p">,</span> <span class="n">render</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">episodes</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 </pre></div>
 </div>

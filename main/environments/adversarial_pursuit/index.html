@@ -363,8 +363,8 @@
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Import</p></th>
-<th class="head"><p><code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">magent2.environments</span> <span class="pre">import</span> <span class="pre">adversarial_pursuit_v4</span></code></p></th>
+<tr class="row-odd"><th class="head"><p>Environment ID</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">magent2/adversarial_pursuit-v4</span></code></p></th>
 </tr>
 </thead>
 <tbody>
@@ -406,9 +406,20 @@
 </div>
 <p>The red agents must navigate the obstacles and tag (similar to attacking, but without damaging) the blue agents. The blue agents should try to avoid being tagged. To be effective, the red agents, who are much are slower and larger than the blue agents, must work together to trap blue agents so
 they can be tagged continually.</p>
+<section id="usage">
+<h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">¶</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">magent2</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pettingzoo</span><span class="w"> </span><span class="kn">import</span> <span class="n">make</span>
+
+<span class="n">env</span> <span class="o">=</span> <span class="n">make</span><span class="p">(</span><span class="s2">"aec"</span><span class="p">,</span> <span class="s2">"magent2/adversarial_pursuit-v4"</span><span class="p">)</span>
+<span class="n">parallel_env</span> <span class="o">=</span> <span class="n">make</span><span class="p">(</span><span class="s2">"parallel"</span><span class="p">,</span> <span class="s2">"magent2/adversarial_pursuit-v4"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The module-based <code class="docutils literal notranslate"><span class="pre">env()</span></code> and <code class="docutils literal notranslate"><span class="pre">parallel_env()</span></code> constructors remain available for compatibility.</p>
+</section>
 <section id="arguments">
 <h2>Arguments<a class="headerlink" href="#arguments" title="Link to this heading">¶</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">adversarial_pursuit_v4</span><span class="o">.</span><span class="n">env</span><span class="p">(</span><span class="n">map_size</span><span class="o">=</span><span class="mi">45</span><span class="p">,</span> <span class="n">minimap_mode</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">tag_penalty</span><span class="o">=-</span><span class="mf">0.2</span><span class="p">,</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">make</span><span class="p">(</span><span class="s2">"aec"</span><span class="p">,</span> <span class="s2">"magent2/adversarial_pursuit-v4"</span><span class="p">,</span> <span class="n">map_size</span><span class="o">=</span><span class="mi">45</span><span class="p">,</span> <span class="n">minimap_mode</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">tag_penalty</span><span class="o">=-</span><span class="mf">0.2</span><span class="p">,</span>
 <span class="n">max_cycles</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">extra_features</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -602,6 +613,7 @@ they can be tagged continually.</p>
             <div class="toc-tree">
               <ul>
 <li><a class="reference internal" href="#">Adversarial Pursuit</a><ul>
+<li><a class="reference internal" href="#usage">Usage</a></li>
 <li><a class="reference internal" href="#arguments">Arguments</a><ul>
 <li><a class="reference internal" href="#action-space">Action Space</a></li>
 <li><a class="reference internal" href="#reward">Reward</a></li>

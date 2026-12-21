@@ -2,19 +2,19 @@
 
 ![image](environments/battlefield.gif)
 
-| Import             | `from magent2.environments import battlefield_v4`   |
-|--------------------|-----------------------------------------------------|
-| Actions            | Discrete                                            |
-| Parallel API       | Yes                                                 |
-| Manual Control     | No                                                  |
-| Agents             | `agents= [red_[0-11], blue_[0-11]]`                 |
-| Agents             | 24                                                  |
-| Action Shape       | (21)                                                |
-| Action Values      | Discrete(21)                                        |
-| Observation Shape  | (13,13,5)                                           |
-| Observation Values | [0,2]                                               |
-| State Shape        | (80, 80, 5)                                         |
-| State Values       | (0, 2)                                              |
+| Environment ID     | `magent2/battlefield-v5`            |
+|--------------------|-------------------------------------|
+| Actions            | Discrete                            |
+| Parallel API       | Yes                                 |
+| Manual Control     | No                                  |
+| Agents             | `agents= [red_[0-11], blue_[0-11]]` |
+| Agents             | 24                                  |
+| Action Shape       | (21)                                |
+| Action Values      | Discrete(21)                        |
+| Observation Shape  | (13,13,5)                           |
+| Observation Values | [0,2]                               |
+| State Shape        | (80, 80, 5)                         |
+| State Values       | (0, 2)                              |
 
 Same as [battle](battle.md) but with fewer agents arrayed in a larger space with obstacles.
 
@@ -23,10 +23,22 @@ coordination is difficult.  Agents slowly regain HP over time, so it is best to 
 
 Like all MAgent2 environments, agents can either move or attack each turn. An attack against another agent on their own team will not be registered.
 
+## Usage
+
+```python
+import magent2
+from pettingzoo import make
+
+env = make("aec", "magent2/battlefield-v5")
+parallel_env = make("parallel", "magent2/battlefield-v5")
+```
+
+The module-based `env()` and `parallel_env()` constructors remain available for compatibility.
+
 ## Arguments
 
 ```python
-battlefield_v5.env(map_size=80, minimap_mode=False, step_reward=-0.005,
+make("aec", "magent2/battlefield-v5", map_size=80, minimap_mode=False, step_reward=-0.005,
 dead_penalty=-0.1, attack_penalty=-0.1, attack_opponent_reward=0.2,
 max_cycles=1000, extra_features=False)
 ```

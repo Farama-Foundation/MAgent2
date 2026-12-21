@@ -2,27 +2,39 @@
 
 ![image](environments/gather.gif)
 
-| Import             | `from magent2.environments import gather_v4`   |
-|--------------------|------------------------------------------------|
-| Actions            | Discrete                                       |
-| Parallel API       | Yes                                            |
-| Manual Control     | No                                             |
-| Agents             | `agents= [omnivore_[0-494]]`                   |
-| Agents             | 495                                            |
-| Action Shape       | (33)                                           |
-| Action Values      | Discrete(33)                                   |
-| Observation Shape  | (15,15,5)                                      |
-| Observation Values | [0,2]                                          |
-| State Shape        | (200, 200, 5)                                  |
-| State Values       | (0, 2)                                         |
+| Environment ID     | `magent2/gather-v5`          |
+|--------------------|------------------------------|
+| Actions            | Discrete                     |
+| Parallel API       | Yes                          |
+| Manual Control     | No                           |
+| Agents             | `agents= [omnivore_[0-494]]` |
+| Agents             | 495                          |
+| Action Shape       | (33)                         |
+| Action Values      | Discrete(33)                 |
+| Observation Shape  | (15,15,5)                    |
+| Observation Values | [0,2]                        |
+| State Shape        | (200, 200, 5)                |
+| State Values       | (0, 2)                       |
 
 In gather, the agents gain reward by eating food. Food needs to be broken down by 5 “attacks” before it is absorbed. Since there is finite food on the map, there is competitive pressure between agents over the food. You expect to see that agents coordinate by not attacking each other until food is
 scarce. When food is scarce, agents may attack each other to try to monopolize the food. Agents can kill each other with a single attack.
 
+## Usage
+
+```python
+import magent2
+from pettingzoo import make
+
+env = make("aec", "magent2/gather-v5")
+parallel_env = make("parallel", "magent2/gather-v5")
+```
+
+The module-based `env()` and `parallel_env()` constructors remain available for compatibility.
+
 ## Arguments
 
 ```python
-gather_v4.env(minimap_mode=False, step_reward=-0.01, attack_penalty=-0.1,
+make("aec", "magent2/gather-v5", minimap_mode=False, step_reward=-0.01, attack_penalty=-0.1,
 dead_penalty=-1, attack_food_reward=0.5, max_cycles=500, extra_features=False)
 ```
 

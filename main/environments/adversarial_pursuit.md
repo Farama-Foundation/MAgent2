@@ -2,27 +2,39 @@
 
 ![image](environments/adversarial_pursuit.gif)
 
-| Import             | `from magent2.environments import adversarial_pursuit_v4`   |
-|--------------------|-------------------------------------------------------------|
-| Actions            | Discrete                                                    |
-| Parallel API       | Yes                                                         |
-| Manual Control     | No                                                          |
-| Agents             | `agents= [predator_[0-24], prey_[0-49]]`                    |
-| Agents             | 75                                                          |
-| Action Shape       | (9),(13)                                                    |
-| Action Values      | Discrete(9),(13)                                            |
-| Observation Shape  | (9,9,5), (10,10,9)                                          |
-| Observation Values | [0,2]                                                       |
-| State Shape        | (45, 45, 5)                                                 |
-| State Values       | (0, 2)                                                      |
+| Environment ID     | `magent2/adversarial_pursuit-v4`         |
+|--------------------|------------------------------------------|
+| Actions            | Discrete                                 |
+| Parallel API       | Yes                                      |
+| Manual Control     | No                                       |
+| Agents             | `agents= [predator_[0-24], prey_[0-49]]` |
+| Agents             | 75                                       |
+| Action Shape       | (9),(13)                                 |
+| Action Values      | Discrete(9),(13)                         |
+| Observation Shape  | (9,9,5), (10,10,9)                       |
+| Observation Values | [0,2]                                    |
+| State Shape        | (45, 45, 5)                              |
+| State Values       | (0, 2)                                   |
 
 The red agents must navigate the obstacles and tag (similar to attacking, but without damaging) the blue agents. The blue agents should try to avoid being tagged. To be effective, the red agents, who are much are slower and larger than the blue agents, must work together to trap blue agents so
 they can be tagged continually.
 
+## Usage
+
+```python
+import magent2
+from pettingzoo import make
+
+env = make("aec", "magent2/adversarial_pursuit-v4")
+parallel_env = make("parallel", "magent2/adversarial_pursuit-v4")
+```
+
+The module-based `env()` and `parallel_env()` constructors remain available for compatibility.
+
 ## Arguments
 
 ```python
-adversarial_pursuit_v4.env(map_size=45, minimap_mode=False, tag_penalty=-0.2,
+make("aec", "magent2/adversarial_pursuit-v4", map_size=45, minimap_mode=False, tag_penalty=-0.2,
 max_cycles=500, extra_features=False)
 ```
 

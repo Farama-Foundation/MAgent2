@@ -2,29 +2,41 @@
 
 ![image](environments/battle.gif)
 
-| Import             | `from magent2.environments import battle_v4`   |
-|--------------------|------------------------------------------------|
-| Actions            | Discrete                                       |
-| Parallel API       | Yes                                            |
-| Manual Control     | No                                             |
-| Agents             | `agents= [red_[0-80], blue_[0-80]]`            |
-| Agents             | 162                                            |
-| Action Shape       | (21)                                           |
-| Action Values      | Discrete(21)                                   |
-| Observation Shape  | (13,13,5)                                      |
-| Observation Values | [0,2]                                          |
-| State Shape        | (45, 45, 5)                                    |
-| State Values       | (0, 2)                                         |
+| Environment ID     | `magent2/battle-v4`                 |
+|--------------------|-------------------------------------|
+| Actions            | Discrete                            |
+| Parallel API       | Yes                                 |
+| Manual Control     | No                                  |
+| Agents             | `agents= [red_[0-80], blue_[0-80]]` |
+| Agents             | 162                                 |
+| Action Shape       | (21)                                |
+| Action Values      | Discrete(21)                        |
+| Observation Shape  | (13,13,5)                           |
+| Observation Values | [0,2]                               |
+| State Shape        | (45, 45, 5)                         |
+| State Values       | (0, 2)                              |
 
 A large-scale team battle. Agents are rewarded for their individual performance, and not for the performance of their neighbors, so coordination is difficult.  Agents slowly regain HP over time, so it is best to kill an opposing agent quickly. Specifically, agents have 10 HP, are damaged 2 HP by
 each attack, and recover 0.1 HP every turn.
 
 Like all MAgent2 environments, agents can either move or attack each turn. An attack against another agent on their own team will not be registered.
 
+## Usage
+
+```python
+import magent2
+from pettingzoo import make
+
+env = make("aec", "magent2/battle-v4")
+parallel_env = make("parallel", "magent2/battle-v4")
+```
+
+The module-based `env()` and `parallel_env()` constructors remain available for compatibility.
+
 ## Arguments
 
 ```python
-battle_v4.env(map_size=45, minimap_mode=False, step_reward=-0.005,
+make("aec", "magent2/battle-v4", map_size=45, minimap_mode=False, step_reward=-0.005,
 dead_penalty=-0.1, attack_penalty=-0.1, attack_opponent_reward=0.2,
 max_cycles=1000, extra_features=False)
 ```
