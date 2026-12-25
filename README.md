@@ -30,7 +30,7 @@ Install using pip: `pip install magent2`. See [docs](https://magent2.farama.org/
 }
 ```
 
-If you wish to cite this repo with it's modifications specifically, please cite:
+To cite this repository and its modifications, use:
 
 ```
 @misc{magent2020,

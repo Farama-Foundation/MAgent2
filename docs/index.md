@@ -36,7 +36,7 @@ If you use this in your research, please cite the original paper:
 }
 ```
 
-If you wish to cite this repo with it's modifications specifically, please cite:
+To cite this repository and its modifications, use:
 
 ```
 @misc{magent2020,
