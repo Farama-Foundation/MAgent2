@@ -118,31 +118,26 @@ void GridWorld::reset() {
 }
 
 void GridWorld::set_config(const char *key, void *p_value) {
-    float fvalue = *(float *)p_value;
-    int ivalue   = *(int *)p_value;
-    bool bvalue   = *(bool *)p_value;
-    const char *strvalue = (const char *)p_value;
-
     if (strequ(key, "map_width"))
-        width = ivalue;
+        width = *static_cast<const int *>(p_value);
     else if (strequ(key, "map_height"))
-        height = ivalue;
+        height = *static_cast<const int *>(p_value);
 
     else if (strequ(key, "food_mode"))      // dead agent will leave food in the map
-        food_mode = bvalue;
+        food_mode = *static_cast<const bool *>(p_value);
     else if (strequ(key, "turn_mode"))      // has two more actions -- turn left and turn right
-        turn_mode = bvalue;
+        turn_mode = *static_cast<const bool *>(p_value);
     else if (strequ(key, "minimap_mode"))   // add minimap into observation
-        minimap_mode = bvalue;
+        minimap_mode = *static_cast<const bool *>(p_value);
     else if (strequ(key, "goal_mode"))      // deprecated every agents has a specific goal
-        goal_mode = bvalue;
+        goal_mode = *static_cast<const bool *>(p_value);
     else if (strequ(key, "embedding_size")) // embedding size in the observation.feature
-        embedding_size = ivalue;
+        embedding_size = *static_cast<const int *>(p_value);
 
     else if (strequ(key, "render_dir"))     // the directory of saved videos
-        render_generator.set_render("save_dir", strvalue);
+        render_generator.set_render("save_dir", static_cast<const char *>(p_value));
     else if (strequ(key, "seed"))           // random seed
-        random_engine.seed((unsigned long)ivalue);
+        random_engine.seed(static_cast<unsigned long>(*static_cast<const int *>(p_value)));
 
     else
         LOG(FATAL) << "invalid argument in GridWorld::set_config : " << key;
@@ -324,26 +319,19 @@ void GridWorld::get_observation(GroupHandle group, float **linear_buffers) {
                                                         n_group);
 
     // build minimap
-    NDPointer<float, 3> minimap(nullptr, {{view_height, view_width, n_group}});
+    std::vector<float> minimap_data(minimap_mode ? static_cast<size_t>(view_height) * view_width * n_group : 0);
+    NDPointer<float, 3> minimap(minimap_data.data(), {{view_height, view_width, n_group}});
     int scale_h = (height + view_height - 1) / view_height;
     int scale_w = (width + view_width - 1) / view_width;
 
     if (minimap_mode) {
-        minimap.data = new float [view_height * view_width * n_group];
-        memset(minimap.data, 0, sizeof(float) * view_height * view_width * n_group);
-
-        std::vector<int> group_sizes;
-        for (int i = 0; i < n_group; i++)
-            group_sizes.push_back(groups[i].get_size() > 0 ? (int)groups[i].get_size() : 1);
-
         // by agents
         #pragma omp parallel for
         for (int i = 0; i < n_group; i++) {
             std::vector<Agent*> &agents_ = groups[i].get_agents();
-            AgentType type_ = agents[0]->get_type();
             size_t total_ct = 0;
             for (int j = 0; j < agents_.size(); j++) {
-                if (type_.can_absorb && agents_[j]->is_absorbed()) // ignore absorbed goal
+                if (type.can_absorb && agents_[j]->is_absorbed()) // ignore absorbed goal
                     continue;
                 Position pos = agents_[j]->get_pos();
                 int x = pos.x / scale_w, y = pos.y / scale_h;
@@ -361,7 +349,7 @@ void GridWorld::get_observation(GroupHandle group, float **linear_buffers) {
 
     // fill local view for every agents
     #pragma omp parallel for
-    for (int i = 0; i < agent_size; i++) {
+    for (size_t i = 0; i < agent_size; i++) {
         Agent *agent = agents[i];
         // get spatial view
         map.extract_view(agent, view_buffer.data + i*view_height*view_width*n_channel, &channel_trans[0], range,
@@ -395,9 +383,6 @@ void GridWorld::get_observation(GroupHandle group, float **linear_buffers) {
             feature_buffer.at(i, embedding_size + n_action + 2) = (float) pos.y / height;
         }
     }
-
-    if (minimap_mode)
-        delete [] minimap.data;
 }
 
 void GridWorld::set_action(GroupHandle group, const int *actions) {
@@ -641,22 +626,16 @@ void GridWorld::clear_dead() {
 
         // clear dead agents
         size_t agent_size = agents.size();
-        int dead_ct = 0;
         unsigned int pt = 0;
-        float sum_x = 0, sum_y = 0;
 
         for (int j = 0; j < agent_size; j++) {
             Agent *agent = agents[j];
             if (agent->is_dead()) {
                 delete agent;
-                dead_ct++;
             } else {
                 agent->init_reward();
                 agent->set_index(pt);
                 agents[pt++] = agent;
-
-                //Position pos = agent->get_pos();
-                //sum_x += pos.x; sum_y += pos.y;
             }
         }
         agents.resize(pt);
@@ -680,8 +659,6 @@ void GridWorld::set_goal(GroupHandle group, const char *method, const int *linea
 
 void GridWorld::calc_reward() {
     size_t rule_size = reward_rules.size();
-    for (int i = 0; i < groups.size(); i++)
-        groups[i].set_recursive_base(0);
 
     for (int i = 0; i < rule_size; i++) {
         reward_rules[i].trigger = false;
@@ -725,7 +702,7 @@ void GridWorld::get_info(GroupHandle group, const char *name, void *void_buffer)
     } else if (strequ(name, "pos")) {   // int
         size_t agent_size = agents.size();
         #pragma omp parallel for
-        for (int i = 0; i < agent_size; i++) {
+        for (size_t i = 0; i < agent_size; i++) {
             int_buffer[2 * i] = agents[i]->get_pos().x;
             int_buffer[2 * i + 1] = agents[i]->get_pos().y;
         }
@@ -765,18 +742,20 @@ void GridWorld::get_info(GroupHandle group, const char *name, void *void_buffer)
     } else if (strequ(name, "mean_info")) {
         size_t agent_size = agents.size();
         int n_action = (int)groups[group].get_type().action_space.size();
-        int *action_counter = new int[n_action];
+        std::vector<int> action_counter(n_action);
         float sum_x, sum_y;
         sum_x = sum_y = 0;
-        memset(action_counter, 0, sizeof(int) * n_action);
         #pragma omp parallel for reduction(+: sum_x) reduction(+: sum_y)
         for (int i = 0; i < agent_size; i++) {
             Position pos = agents[i]->get_pos();
             sum_x += pos.x;
             sum_y += pos.y;
-            int x = agents[i]->get_action();
-            #pragma omp atomic
-            action_counter[x]++;
+            // Before the first step the action is the sentinel n_action.
+            int action = agents[i]->get_action();
+            if (action >= 0 && action < n_action) {
+                #pragma omp atomic
+                action_counter[action]++;
+            }
         }
 
         assert (agent_size != 0);

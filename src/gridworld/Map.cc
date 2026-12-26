@@ -106,6 +106,8 @@ void Map::remove_agent(Agent *agent) {
 }
 
 int Map::add_wall(Position pos) {
+    if (!in_board(pos.x, pos.y))
+        return 1;
     PositionInteger pos_int = pos2int(pos);
     if (slots[pos_int].slot_type == BLANK && slots[pos_int].occupier != nullptr)
         return 1;
@@ -179,6 +181,7 @@ void Map::extract_view(const Agent *agent, float *linear_buffer, const int *chan
             break;
         default:
             LOG(FATAL) << "invalid direction in Map::extract_view";
+            return;
     }
 
     int start_inner = *p_view_inner;
@@ -408,7 +411,6 @@ Reward Map::do_turn(Agent *agent, int wise) {
 int Map::get_align(Agent *agent) {
     Position pos = agent->get_pos();
     GroupHandle group = agent->get_group();
-    PositionInteger max_size = static_cast<PositionInteger>(w) * static_cast<PositionInteger>(h);
 
     // scan x axis
     PositionInteger pos_int = pos2int(pos);

@@ -27,7 +27,7 @@ DLL_EXPORT void runaway_infer_action(float *obs_buf, float *feature_buf, int n, 
 
     #pragma omp parallel for
     for (int i = 0; i < n; i++) {
-        NDPointer<float, 3> obs(obs_buf + i * height*width*n_channel, {{height, width, n_channel}});
+        NDPointer<float, 3> obs(obs_buf + static_cast<size_t>(i) * height*width*n_channel, {{height, width, n_channel}});
 
         bool found = false;
         for (int row = height-3; row <= height-1 && !found; row++) {
@@ -57,7 +57,7 @@ DLL_EXPORT  void rush_prey_infer_action(float *obs_buf, float *feature_buf, int 
     #pragma omp parallel for
     for (int i = 0; i < n; i++) {
         if (feature_buf[i] < threshold) {
-            NDPointer<float, 3> obs(obs_buf + i * height*width*n_channel, {{height, width, n_channel}});
+            NDPointer<float, 3> obs(obs_buf + static_cast<size_t>(i) * height*width*n_channel, {{height, width, n_channel}});
 
             int action = -1;
             bool found = false;
@@ -79,7 +79,7 @@ DLL_EXPORT  void rush_prey_infer_action(float *obs_buf, float *feature_buf, int 
             }
 
             if (action == -1) {
-                if (found && (int)(obs.at(height-1, width/2, wall) + 0.5) != 1)
+                if (found && std::lround(obs.at(height-1, width/2, wall)) != 1)
                     act_buf[i] = 0;
                 else
                     act_buf[i] = (int)(random() % (attack_base));
@@ -127,7 +127,7 @@ DLL_EXPORT  void gather_infer_action(float *obs_buf, float *hp_buf, int n, int h
 
     #pragma omp parallel for
     for (int i = 0; i < n; i++) {
-        NDPointer<float, 3> obs(obs_buf + i * height*width*n_channel, {{height, width, n_channel}});
+        NDPointer<float, 3> obs(obs_buf + static_cast<size_t>(i) * height*width*n_channel, {{height, width, n_channel}});
         int action = -1;
 
         if (action == -1) {

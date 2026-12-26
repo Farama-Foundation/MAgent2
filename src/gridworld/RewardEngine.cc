@@ -365,6 +365,7 @@ bool GridWorld::calc_event_node(EventNode *node, RewardRule &rule) {
 
         default:
             LOG(FATAL) << "invalid op of EventNode in GridWorld::calc_event_node";
+            return false;
     }
 
     return ret;
@@ -391,11 +392,8 @@ void GridWorld::calc_rule(std::vector<AgentSymbol *> &input_symbols,
         AgentSymbol *sym = input_symbols[now];
         if (sym->is_any()) {
             const std::vector<Agent*> &agents = groups[sym->group].get_agents();
-            int base = groups[sym->group].get_recursive_base() + 1;
-            base = 0;
 
-            for (int i = base; i < agents.size(); i++) {
-                groups[sym->group].set_recursive_base(i);
+            for (int i = 0; i < agents.size(); i++) {
                 sym->entity = (void *)agents[i];
 
                 if (agents[i]->get_involved())

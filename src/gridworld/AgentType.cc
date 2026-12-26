@@ -3,6 +3,7 @@
  * \brief implementation of AgentType (mainly initialization)
  */
 
+#include <cmath>
 #include "AgentType.h"
 
 namespace magent {
@@ -11,25 +12,23 @@ namespace gridworld {
 
 #define AGENT_TYPE_SET_INT(name) \
     if (strequ(keys[i], #name)) {\
-        name = (int)(values[i] + 0.5);\
+        (name) = static_cast<int>(std::lround(values[i]));\
         is_set = true;\
     }
 
 #define AGENT_TYPE_SET_FLOAT(name) \
     if (strequ(keys[i], #name)) {\
-        name = values[i];\
+        (name) = values[i];\
         is_set = true;\
     }
 
 #define AGENT_TYPE_SET_BOOL(name)\
     if (strequ(keys[i], #name)) {\
-        name = bool(int(values[i] + 0.5));\
+        (name) = std::lround(values[i]) != 0;\
         is_set = true;\
     }
 
-AgentType::AgentType(int n, std::string name, const char **keys, float *values, bool turn_mode) {
-    this->name = name;
-
+AgentType::AgentType(int n, const std::string &name, const char **keys, float *values, bool turn_mode) : name(name) {
     // default value
     attack_in_group = false;
     width = length = 1;
@@ -85,7 +84,7 @@ AgentType::AgentType(int n, std::string name, const char **keys, float *values, 
     // NOTE: do not support SectorRange with angle >= 180, only support circle range when angle >= 180
     int parity = width % 2; // use parity to make range center-symmetric
     if (view_angle >= 180) {
-        if (fabs(view_angle - 360) > 1e-5) {
+        if (std::fabs(view_angle - 360) > 1e-5) {
             LOG(FATAL) << "only supports ranges with angle = 360, when angle > 180.";
         }
         view_range = new CircleRange(view_radius, 0, parity);
@@ -94,7 +93,7 @@ AgentType::AgentType(int n, std::string name, const char **keys, float *values, 
     }
 
     if (attack_angle >= 180) {
-        if (fabs(attack_angle - 360) > 1e-5) {
+        if (std::fabs(attack_angle - 360) > 1e-5) {
             LOG(FATAL) << "only supports ranges with angle = 360, when angle > 180.";
         }
         attack_range = new CircleRange(attack_radius, width / 2.0f, parity);

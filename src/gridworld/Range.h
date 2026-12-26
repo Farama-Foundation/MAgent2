@@ -17,7 +17,7 @@ static const double PI = 3.1415926536;
 
 class Range {
 public:
-    Range() : width(-1), height(-1), count(0) {
+    Range() : width(-1), height(-1), count(0), x1(0), y1(0), x2(0), y2(0) {
         is_in_range = nullptr;
         dx = dy = nullptr;
     }
@@ -105,8 +105,8 @@ protected:
 class SectorRange : public Range {
 public:
     SectorRange(float angle, float radius, int parity) {
-        height = (int)(radius + 0.5);
-        width  = (int)(2 * radius * std::sin(angle / 2 * (PI / 180)) + 0.5);
+        height = static_cast<int>(std::lround(radius));
+        width  = static_cast<int>(std::lround(2 * radius * std::sin(angle / 2 * (PI / 180))));
         if (width % 2 != parity) {  // fit to parity, pick ceil
             width--;
         }
@@ -172,15 +172,12 @@ public:
                 double dis_y = std::fabs(i - center + delta);
                 double dis = std::sqrt(dis_x * dis_x + dis_y * dis_y);
 
-                if (dis < radius + eps) {
-                    if (dis > inner_radius - eps) { // if inc_center is false, exclude the center
-                        is_in_range[i * width + j] = true;
-                        dx[count] = j - center;
-                        dy[count] = i - center;
-                        count++;
-                    }
-                } else {
-                    is_in_range[i * width + j] = false;
+                const bool in_range = dis < radius + eps && dis > inner_radius - eps;
+                is_in_range[i * width + j] = in_range;
+                if (in_range) {
+                    dx[count] = j - center;
+                    dy[count] = i - center;
+                    count++;
                 }
             }
         }

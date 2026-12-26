@@ -151,15 +151,20 @@ void test_extract_view() {
 }
 #endif
 
+#include "GridWorld.h"
 #include "Range.h"
 
 #include <cassert>
+#include <exception>
+#include <iostream>
+#include <vector>
 
 using ::magent::gridworld::CircleRange;
 using ::magent::gridworld::Range;
 
 void test_range_copy() {
     CircleRange original(4, 0, 1);
+    assert(original.get_width() == 9 && original.get_height() == 9);
     original.add_rela_offset(7, -3);
     Range copy(original);
 
@@ -191,8 +196,60 @@ void test_range_copy() {
     }
 }
 
-int main() {
+void test_circle_inner_radius() {
+    CircleRange ring(2, 1, 1);
+    assert(ring.get_width() == 5 && ring.get_height() == 5);
+    assert(!ring.is_in(2, 2));
+    assert(ring.is_in(2, 3));
+    assert(ring.is_in(2, 4));
+    assert(!ring.is_in(0, 0));
+    assert(ring.get_count() == 12);
+}
+
+void test_wall_bounds() {
+    magent::gridworld::Map map;
+    map.reset(5, 4, false);
+    assert(map.add_wall({-1, 1}) != 0);
+    assert(map.add_wall({5, 1}) != 0);
+    assert(map.add_wall({1, -1}) != 0);
+    assert(map.add_wall({1, 4}) != 0);
+    assert(map.add_wall({2, 2}) == 0);
+}
+
+void test_mean_info() {
+    magent::gridworld::GridWorld world;
+    int size = 8;
+    world.set_config("map_width", &size);
+    world.set_config("map_height", &size);
+    world.register_agent_type("agent", 0, nullptr, nullptr);
+    int group;
+    world.new_group("agent", &group);
+    world.reset();
+
+    int x = 2, y = 3, dir = 0;
+    world.add_agents(group, 1, "custom", &x, &y, &dir);
+    int n_action;
+    world.get_info(group, "action_space", &n_action);
+    std::vector<float> info(2 + n_action);
+    world.get_info(group, "mean_info", info.data());
+    assert(info[0] == x && info[1] == y);
+    for (int i = 0; i < n_action; i++)
+        assert(info[2 + i] == 0);
+
+    int action = n_action - 1;
+    world.set_action(group, &action);
+    world.get_info(group, "mean_info", info.data());
+    assert(info[2 + action] == 1);
+}
+
+int main() try {
     test_range_copy();
+    test_circle_inner_radius();
+    test_wall_bounds();
+    test_mean_info();
 
     return 0;
+} catch (const std::exception &error) {
+    std::cerr << error.what() << '\n';
+    return 1;
 }

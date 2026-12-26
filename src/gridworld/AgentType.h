@@ -16,7 +16,7 @@ namespace gridworld {
 
 class AgentType {
 public:
-    AgentType(int n, std::string name, const char **keys, float *values, bool turn_mode);
+    AgentType(int n, const std::string &name, const char **keys, float *values, bool turn_mode);
 
     // user defined setting
     int width, length;

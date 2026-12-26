@@ -155,6 +155,8 @@ public:
 
     int get_id() const            { return id; }
     void get_embedding(float *buf, int size) {
+        if (size == 0)
+            return;
         // embedding are binary form of id
         if (embedding.empty()) {
             int t = id;
@@ -256,7 +258,7 @@ private:
 class Group {
 public:
     Group(AgentType &type) : type(type), dead_ct(0), next_reward(0),
-                             center_x(0), center_y(0), recursive_base(0) {
+                             center_x(0), center_y(0) {
     }
 
     void add_agent(Agent *agent) {
@@ -283,12 +285,6 @@ public:
     Reward get_reward()         { return next_reward; }
     void add_reward(Reward add) { next_reward += add; }
 
-    // use a base to eliminate duplicates in Gridworld::calc_reward
-    int get_recursive_base() {
-        return recursive_base;
-    }
-    void set_recursive_base(int base) { recursive_base = base; }
-
     void set_center(float cx, float cy) { center_x = cx; center_y = cy; }
     void get_center(float &cx,float &cy) { cx = center_x; cy = center_y; }
     void refresh_center() {
@@ -308,8 +304,6 @@ private:
 
     Reward next_reward; // group reward
     float center_x, center_y;
-
-    int recursive_base;
 };
 
 struct MoveAction {
