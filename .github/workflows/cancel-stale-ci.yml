@@ -20,6 +20,7 @@ jobs:
             const actions = github.rest.actions;
             const ci = new Set([
               '.github/workflows/build-test-publish.yml',
+              '.github/workflows/cpp-lint.yml',
               '.github/workflows/gh-pages.yml',
               '.github/workflows/pre-commit.yml',
             ]);
