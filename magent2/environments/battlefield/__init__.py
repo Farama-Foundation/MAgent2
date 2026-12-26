@@ -1,1 +1,1 @@
-from .battlefield import env, parallel_env, raw_env
+"""Implementation of the Battlefield environment."""

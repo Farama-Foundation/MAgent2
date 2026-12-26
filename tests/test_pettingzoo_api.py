@@ -4,8 +4,8 @@ from contextlib import closing
 from functools import partial
 from types import SimpleNamespace
 
+import pettingzoo
 import pytest
-from pettingzoo import make
 from pettingzoo import test as pz_test
 
 import magent2  # noqa: F401 - registers the environments with PettingZoo
@@ -41,22 +41,25 @@ def env_kwargs(env_id, request):
 
 
 def test_api(env_id, env_kwargs):
-    with closing(make("aec", env_id, **env_kwargs)) as env:
+    with closing(pettingzoo.make("aec", env_id, **env_kwargs)) as env:
         pz_test.api_test(env, num_cycles=NUM_CYCLES)
 
 
 def test_parallel_api(env_id, env_kwargs):
-    with closing(make("parallel", env_id, **env_kwargs)) as env:
+    with closing(pettingzoo.make("parallel", env_id, **env_kwargs)) as env:
         pz_test.parallel_api_test(env, num_cycles=NUM_CYCLES)
 
 
 def test_seed(env_id, env_kwargs):
-    pz_test.seed_test(partial(make, "aec", env_id, **env_kwargs), num_cycles=NUM_CYCLES)
+    pz_test.seed_test(
+        partial(pettingzoo.make, "aec", env_id, **env_kwargs), num_cycles=NUM_CYCLES
+    )
 
 
 def test_parallel_seed(env_id, env_kwargs):
     pz_test.parallel_seed_test(
-        partial(make, "parallel", env_id, **env_kwargs), num_cycles=NUM_CYCLES
+        partial(pettingzoo.make, "parallel", env_id, **env_kwargs),
+        num_cycles=NUM_CYCLES,
     )
 
 
@@ -64,8 +67,8 @@ def test_state(env_id, env_kwargs):
     # Gather rebuilds the full state after each of its roughly 500 agents acts.
     num_cycles = 2 if env_id == "magent2/gather-v5" else NUM_CYCLES
     with (
-        closing(make("aec", env_id, **env_kwargs)) as env,
-        closing(make("parallel", env_id, **env_kwargs)) as parallel_env,
+        closing(pettingzoo.make("aec", env_id, **env_kwargs)) as env,
+        closing(pettingzoo.make("parallel", env_id, **env_kwargs)) as parallel_env,
     ):
         # state_test seeds reset(), but samples actions from independent spaces.
         # This sequence reproduces the empty group in Combined Arms from #127.
@@ -78,13 +81,13 @@ def test_render(env_id, monkeypatch):
     # PettingZoo also exercises human mode, which opens an SDL window.
     monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
     monkeypatch.setenv("SDL_AUDIODRIVER", "dummy")
-    pz_test.render_test(partial(make, "aec", env_id, **MAP_KWARGS[env_id]))
+    pz_test.render_test(partial(pettingzoo.make, "aec", env_id, **MAP_KWARGS[env_id]))
 
 
 def test_max_cycles(env_id):
     # max_cycles_test expects a module with both constructors and sets its own limit.
     constructors = SimpleNamespace(
-        env=partial(make, "aec", env_id),
-        parallel_env=partial(make, "parallel", env_id),
+        env=partial(pettingzoo.make, "aec", env_id),
+        parallel_env=partial(pettingzoo.make, "parallel", env_id),
     )
     pz_test.max_cycles_test(constructors)

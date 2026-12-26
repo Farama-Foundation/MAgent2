@@ -2,19 +2,21 @@ import numpy as np
 from gymnasium.spaces import Box, Discrete
 from gymnasium.utils import seeding
 from pettingzoo.utils import wrappers
+from pettingzoo.utils.conversions import parallel_to_aec_wrapper
 from pettingzoo.utils.env import ParallelEnv
 
 from magent2 import Renderer
 
 
-def make_env(raw_env):
-    def env_fn(**kwargs):
-        env = raw_env(**kwargs)
-        env = wrappers.AssertOutOfBoundsWrapper(env)
-        env = wrappers.OrderEnforcingWrapper(env)
-        return env
+def aec_factory(make_parallel):
+    """Build the AEC registry entry point from the parallel implementation."""
 
-    return env_fn
+    def make_aec(**kwargs):
+        env = parallel_to_aec_wrapper(make_parallel(**kwargs))
+        env = wrappers.AssertOutOfBoundsWrapper(env)
+        return wrappers.OrderEnforcingWrapper(env)
+
+    return make_aec
 
 
 class magent_parallel_env(ParallelEnv):

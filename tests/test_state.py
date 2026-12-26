@@ -1,6 +1,8 @@
 """Tests for the global state of the MAgent2 environments."""
 
-from magent2.environments import tiger_deer_v4
+import pettingzoo
+
+import magent2  # noqa: F401 - registers the environments with PettingZoo
 
 
 def test_state_after_a_group_is_wiped_out():
@@ -10,7 +12,9 @@ def test_state_after_a_group_is_wiped_out():
     acts, every tiger starves after 100 steps and the episode ends. state() used to
     raise a ValueError on the empty tiger group at that point.
     """
-    env = tiger_deer_v4.parallel_env(map_size=12, max_cycles=500)
+    env = pettingzoo.make(
+        "parallel", "magent2/tiger_deer-v4", map_size=12, max_cycles=500
+    )
     env.reset(seed=0)
     steps = 0
     while env.agents:

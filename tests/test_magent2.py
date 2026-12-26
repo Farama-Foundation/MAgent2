@@ -1,10 +1,9 @@
-import importlib
 import sysconfig
+from importlib.util import find_spec
 from pathlib import Path
 
+import pettingzoo
 import pytest
-from pettingzoo import make
-from pettingzoo.utils.env import AECEnv, ParallelEnv
 
 import magent2
 from magent2.c_lib import _LIB
@@ -40,29 +39,18 @@ def test_packaged_library():
         assert not (package / name).exists()
 
 
-def test_import_environments():
-    envs = [
-        "adversarial_pursuit_v4",
-        "battle_v4",
-        "battlefield_v5",
-        "combined_arms_v6",
-        "gather_v5",
-        "magent_env",
-        "tiger_deer_v4",
-    ]
-
-    for env in envs:
-        try:
-            # Dynamically import the environment module
-            importlib.import_module(f"magent2.environments.{env}")
-        except ImportError:
-            assert False, f"{env} should be importable"
+@pytest.mark.parametrize("environment_id", ENVIRONMENT_IDS)
+def test_no_versioned_environment_modules(environment_id):
+    module = environment_id.replace("-v", "_v")
+    assert find_spec(f"magent2.environments.{module}") is None
 
 
 @pytest.mark.parametrize("environment_id", ENVIRONMENT_IDS)
-@pytest.mark.parametrize("api, env_type", [("aec", AECEnv), ("parallel", ParallelEnv)])
+@pytest.mark.parametrize(
+    "api, env_type", [("aec", pettingzoo.AECEnv), ("parallel", pettingzoo.ParallelEnv)]
+)
 def test_make_environments(environment_id, api, env_type):
-    env = make(api, f"magent2/{environment_id}", max_cycles=1)
+    env = pettingzoo.make(api, f"magent2/{environment_id}", max_cycles=1)
     try:
         assert isinstance(env, env_type)
         assert env.metadata["name"] == environment_id.replace("-v", "_v")
