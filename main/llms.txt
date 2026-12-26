@@ -5,8 +5,9 @@
 Key points for using MAgent2:
 
 - Install with `pip install magent2`.
-- Environments are imported from `magent2.environments` and created with the PettingZoo AEC API (`env()`) or Parallel API (`parallel_env()`), e.g., `from magent2.environments import battle_v4; env = battle_v4.env(map_size=16, render_mode="human")`.
-- The current environment modules are `adversarial_pursuit_v4`, `battle_v4`, `battlefield_v5`, `combined_arms_v6`, `gather_v5` and `tiger_deer_v4`.
+- Run `import magent2` to register the environments and `import pettingzoo` to access the registry.
+- Create an AEC environment with `env = pettingzoo.make("aec", "magent2/battle-v4", map_size=16)` or a Parallel environment with `env = pettingzoo.make("parallel", "magent2/battle-v4", map_size=16)`.
+- The environment IDs are `magent2/adversarial_pursuit-v4`, `magent2/battle-v4`, `magent2/battlefield-v5`, `magent2/combined_arms-v6`, `magent2/gather-v5` and `magent2/tiger_deer-v4`.
 - The AEC loop is `env.reset()` then `for agent in env.agent_iter(): observation, reward, termination, truncation, info = env.last(); env.step(action)`, with `action = None` for agents that are terminated or truncated.
 
 Every page is also available as markdown by replacing the trailing `/` of its URL with `.md` (e.g., https://magent2.farama.org/introduction/basic_usage.md), as linked below. These URLs are for the latest release; the docs for the main branch and older releases are at `https://magent2.farama.org/main/` and `https://magent2.farama.org/v<version>/`.

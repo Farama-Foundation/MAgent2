@@ -23,20 +23,27 @@ their own team (they just are not rewarded for doing so). Agents slowly regain H
 
 ```python
 import magent2
-from pettingzoo import make
+import pettingzoo
 
-env = make("aec", "magent2/combined_arms-v6")
-parallel_env = make("parallel", "magent2/combined_arms-v6")
+env = pettingzoo.make("aec", "magent2/combined_arms-v6")
+parallel_env = pettingzoo.make("parallel", "magent2/combined_arms-v6")
 ```
-
-The module-based `env()` and `parallel_env()` constructors remain available for compatibility.
 
 ## Arguments
 
 ```python
-make("aec", "magent2/combined_arms-v6", map_size=45, minimap_mode=False, step_reward=-0.005,
-dead_penalty=-0.1, attack_penalty=-0.1, attack_opponent_reward=0.2, max_cycles=1000,
-extra_features=False)
+env = pettingzoo.make(
+    "aec",
+    "magent2/combined_arms-v6",
+    map_size=45,
+    minimap_mode=False,
+    step_reward=-0.005,
+    dead_penalty=-0.1,
+    attack_penalty=-0.1,
+    attack_opponent_reward=0.2,
+    max_cycles=1000,
+    extra_features=False,
+)
 ```
 
 `map_size`: Sets dimensions of the (square) map. Increasing the size increases the number of agents. Minimum size is 16.

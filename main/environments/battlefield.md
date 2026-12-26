@@ -27,20 +27,27 @@ Like all MAgent2 environments, agents can either move or attack each turn. An at
 
 ```python
 import magent2
-from pettingzoo import make
+import pettingzoo
 
-env = make("aec", "magent2/battlefield-v5")
-parallel_env = make("parallel", "magent2/battlefield-v5")
+env = pettingzoo.make("aec", "magent2/battlefield-v5")
+parallel_env = pettingzoo.make("parallel", "magent2/battlefield-v5")
 ```
-
-The module-based `env()` and `parallel_env()` constructors remain available for compatibility.
 
 ## Arguments
 
 ```python
-make("aec", "magent2/battlefield-v5", map_size=80, minimap_mode=False, step_reward=-0.005,
-dead_penalty=-0.1, attack_penalty=-0.1, attack_opponent_reward=0.2,
-max_cycles=1000, extra_features=False)
+env = pettingzoo.make(
+    "aec",
+    "magent2/battlefield-v5",
+    map_size=80,
+    minimap_mode=False,
+    step_reward=-0.005,
+    dead_penalty=-0.1,
+    attack_penalty=-0.1,
+    attack_opponent_reward=0.2,
+    max_cycles=1000,
+    extra_features=False,
+)
 ```
 
 `map_size`: Sets dimensions of the (square) map. Minimum size is 46.

@@ -23,19 +23,26 @@ scarce. When food is scarce, agents may attack each other to try to monopolize t
 
 ```python
 import magent2
-from pettingzoo import make
+import pettingzoo
 
-env = make("aec", "magent2/gather-v5")
-parallel_env = make("parallel", "magent2/gather-v5")
+env = pettingzoo.make("aec", "magent2/gather-v5")
+parallel_env = pettingzoo.make("parallel", "magent2/gather-v5")
 ```
-
-The module-based `env()` and `parallel_env()` constructors remain available for compatibility.
 
 ## Arguments
 
 ```python
-make("aec", "magent2/gather-v5", minimap_mode=False, step_reward=-0.01, attack_penalty=-0.1,
-dead_penalty=-1, attack_food_reward=0.5, max_cycles=500, extra_features=False)
+env = pettingzoo.make(
+    "aec",
+    "magent2/gather-v5",
+    minimap_mode=False,
+    step_reward=-0.01,
+    attack_penalty=-0.1,
+    dead_penalty=-1,
+    attack_food_reward=0.5,
+    max_cycles=500,
+    extra_features=False,
+)
 ```
 
 `minimap_mode`: Turns on global minimap observations. These observations include your and your opponents piece densities binned over the 2d grid of the observation space. Also includes your `agent_position`, the absolute position on the map (rescaled from 0 to 1).

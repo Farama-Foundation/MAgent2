@@ -23,18 +23,25 @@ health (they have 10 health to start). At the same time, the deer are trying to 
 
 ```python
 import magent2
-from pettingzoo import make
+import pettingzoo
 
-env = make("aec", "magent2/tiger_deer-v4")
-parallel_env = make("parallel", "magent2/tiger_deer-v4")
+env = pettingzoo.make("aec", "magent2/tiger_deer-v4")
+parallel_env = pettingzoo.make("parallel", "magent2/tiger_deer-v4")
 ```
-
-The module-based `env()` and `parallel_env()` constructors remain available for compatibility.
 
 ## Arguments
 
 ```python
-make("aec", "magent2/tiger_deer-v4", map_size=45, minimap_mode=False, tiger_step_recover=-0.1, deer_attacked=-0.1, max_cycles=500, extra_features=False)
+env = pettingzoo.make(
+    "aec",
+    "magent2/tiger_deer-v4",
+    map_size=45,
+    minimap_mode=False,
+    tiger_step_recover=-0.1,
+    deer_attacked=-0.1,
+    max_cycles=500,
+    extra_features=False,
+)
 ```
 
 `map_size`: Sets dimensions of the (square) map. Increasing the size increases the number of agents.  Minimum size is 10.

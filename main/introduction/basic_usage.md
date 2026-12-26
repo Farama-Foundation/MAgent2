@@ -2,20 +2,35 @@
 
 ## Initializing Environments
 
-The environments in MAgent2 are implemented using [PettingZoo](https://github.com/Farama-Foundation/PettingZoo). Import MAgent2 to register its environments, then initialize one with PettingZoo’s `make()` function:
+Import `magent2` once to register all six environments with
+[PettingZoo](https://github.com/Farama-Foundation/PettingZoo). Call
+`pettingzoo.make()` with the API, environment ID and any environment options.
 
 ```python
 import magent2
-from pettingzoo import make
+import pettingzoo
 
-env = make("aec", "magent2/battle-v4", map_size=16, render_mode="human")
+env = pettingzoo.make("aec", "magent2/battle-v4", map_size=16, render_mode="human")
 ```
 
-Pass `"parallel"` instead of `"aec"` to create the parallel version of an environment. The previous module-based API remains available for compatibility.
+If you’re upgrading from versioned module imports, remove those imports and
+pass the corresponding ID below to `pettingzoo.make()`. Use `"aec"` for one
+agent at a time or `"parallel"` for all active agents at once. Both APIs
+accept the same environment options.
+
+| Environment                                                   | ID                               |
+|---------------------------------------------------------------|----------------------------------|
+| [Adversarial Pursuit](../environments/adversarial_pursuit.md) | `magent2/adversarial_pursuit-v4` |
+| [Battle](../environments/battle.md)                           | `magent2/battle-v4`              |
+| [Battlefield](../environments/battlefield.md)                 | `magent2/battlefield-v5`         |
+| [Combined Arms](../environments/combined_arms.md)             | `magent2/combined_arms-v6`       |
+| [Gather](../environments/gather.md)                           | `magent2/gather-v5`              |
+| [Tiger Deer](../environments/tiger_deer.md)                   | `magent2/tiger_deer-v4`          |
 
 ## Interaction Workflow
 
-Interacting with the environment involves iterating through the agents, pulling environment information with the `last()` method, and sending actions through the `step()` method:
+In the AEC API, use `last()` to read the current agent’s observation and
+`step()` to submit its action.
 
 ```python
 env.reset()
@@ -29,15 +44,15 @@ env.close()
 ## Parallel API
 
 If your policy or training setup chooses actions for every agent at once, pass
-`"parallel"` to `make()`. Each call to `step()` accepts a
+`"parallel"` to `pettingzoo.make()`. Each call to `step()` accepts a
 dictionary with one action per active agent and returns dictionaries of
-observations, rewards, terminations, truncations, and infos:
+observations, rewards, terminations, truncations, and infos.
 
 ```python
 import magent2
-from pettingzoo import make
+import pettingzoo
 
-env = make("parallel", "magent2/battle-v4", max_cycles=200)
+env = pettingzoo.make("parallel", "magent2/battle-v4", max_cycles=200)
 observations, infos = env.reset(seed=42)
 
 while env.agents:
@@ -57,14 +72,16 @@ same way.
 
 ## Demo
 
-Run a demo using PettingZoo’s [`random_demo`](https://github.com/Farama-Foundation/PettingZoo/blob/master/pettingzoo/utils/random_demo.py) function which implements this workflow with random policies:
+PettingZoo’s [`random_demo`](https://github.com/Farama-Foundation/PettingZoo/blob/main/pettingzoo/utils/random_demo.py) runs an AEC episode with random actions.
 
 ```python
 import magent2
-from pettingzoo import make
+import pettingzoo
 from pettingzoo.utils import random_demo
 
-env = make("aec", "magent2/battle-v4", render_mode="human")
+env = pettingzoo.make(
+    "aec", "magent2/battle-v4", map_size=16, max_cycles=50, render_mode="human"
+)
 random_demo(env, render=True, episodes=1)
 ```
 
