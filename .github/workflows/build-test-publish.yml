@@ -18,6 +18,59 @@ permissions:
   contents: read
 
 jobs:
+  sanitizers:
+    name: Linux Clang (ASan + UBSan)
+    if: github.event_name != 'release'
+    runs-on: ubuntu-26.04
+    env:
+      ASAN_OPTIONS: halt_on_error=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - name: Install Clang and the sanitizer runtime
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y clang libclang-rt-dev llvm
+    - uses: astral-sh/setup-uv@v7
+      with:
+        python-version: "3.14"
+    - name: Install Python dependencies
+      run: |
+        uv venv
+        uv pip install -r pyproject.toml pytest
+    - name: Build the native tests and Python library with ASan and UBSan
+      env:
+        CC: clang
+        CXX: clang++
+        SANITIZER_FLAGS: >-
+          -g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined
+          -fno-sanitize-recover=all
+      run: |
+        # Stage a private package so the instrumented library stays in the build tree.
+        mkdir -p build/clang-sanitizers
+        cp -R magent2 build/clang-sanitizers/
+        suffix=$(.venv/bin/python -c 'import sysconfig; print(sysconfig.get_config_var("EXT_SUFFIX"))')
+        cmake -S . -B build/clang-sanitizers -DCMAKE_BUILD_TYPE=Debug \
+          -DCMAKE_CXX_FLAGS_DEBUG="$SANITIZER_FLAGS" \
+          -DCMAKE_LIBRARY_OUTPUT_DIRECTORY="$PWD/build/clang-sanitizers/magent2" \
+          -DMAGENT_PYTHON_FILENAME="libmagent$suffix"
+        cmake --build build/clang-sanitizers --parallel 4
+    - name: Run native tests with assertions enabled
+      run: ./build/clang-sanitizers/testlib
+    - name: Run the Python suite with sanitizers
+      working-directory: build/clang-sanitizers
+      env:
+        SDL_VIDEODRIVER: dummy
+        SDL_AUDIODRIVER: dummy
+        PYTHONMALLOC: malloc
+      run: |
+        # ctypes loads libmagent after Python starts, so load Clang's ASan runtime first.
+        asan=$(clang++ -print-file-name="libclang_rt.asan-$(uname -m).so")
+        test -f "$asan"
+        LD_PRELOAD="$asan" "$GITHUB_WORKSPACE/.venv/bin/python" -m pytest -v -s "$GITHUB_WORKSPACE/tests"
+
   build-wheels:
     runs-on: ${{ matrix.os }}
     strategy:

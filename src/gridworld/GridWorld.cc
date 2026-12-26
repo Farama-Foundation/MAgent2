@@ -691,7 +691,6 @@ void GridWorld::get_reward(GroupHandle group, float *buffer) {
 void GridWorld::get_info(GroupHandle group, const char *name, void *void_buffer) {
     // for more information from the engine, add items here
 
-    std::vector<Agent *> &agents = groups[group].get_agents();
     int *int_buffer = (int *)void_buffer;
     float *float_buffer = (float *)void_buffer;
     bool *bool_buffer = (bool *)void_buffer;
@@ -699,12 +698,14 @@ void GridWorld::get_info(GroupHandle group, const char *name, void *void_buffer)
     if (strequ(name, "num")) { // int
         int_buffer[0] = groups[group].get_num();
     } else if (strequ(name, "id")) { // int
+        const auto &agents = groups[group].get_agents();
         size_t agent_size = agents.size();
 #pragma omp parallel for
         for (int i = 0; i < agent_size; i++) {
             int_buffer[i] = agents[i]->get_id();
         }
     } else if (strequ(name, "pos")) { // int
+        const auto &agents = groups[group].get_agents();
         size_t agent_size = agents.size();
 #pragma omp parallel for
         for (size_t i = 0; i < agent_size; i++) {
@@ -712,6 +713,7 @@ void GridWorld::get_info(GroupHandle group, const char *name, void *void_buffer)
             int_buffer[2 * i + 1] = agents[i]->get_pos().y;
         }
     } else if (strequ(name, "alive")) { // bool
+        const auto &agents = groups[group].get_agents();
         size_t agent_size = agents.size();
 #pragma omp parallel for
         for (int i = 0; i < agent_size; i++) {
@@ -745,6 +747,7 @@ void GridWorld::get_info(GroupHandle group, const char *name, void *void_buffer)
             }
         }
     } else if (strequ(name, "mean_info")) {
+        const auto &agents = groups[group].get_agents();
         size_t agent_size = agents.size();
         int n_action = (int)groups[group].get_type().action_space.size();
         std::vector<int> action_counter(n_action);

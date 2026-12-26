@@ -216,6 +216,20 @@ void test_wall_bounds() {
     assert(map.add_wall({2, 2}) == 0);
 }
 
+void test_walls_without_groups() {
+    magent::gridworld::GridWorld world;
+    int size = 5;
+    world.set_config("map_width", &size);
+    world.set_config("map_height", &size);
+    world.reset();
+
+    // The Python wrapper passes -1 for queries that apply to the whole map.
+    const size_t cells = static_cast<size_t>(size) * size;
+    std::vector<int> walls(2 * (1 + cells));
+    world.get_info(-1, "walls_info", walls.data());
+    assert(walls[0] == 4 * (size - 1));
+}
+
 void test_mean_info() {
     magent::gridworld::GridWorld world;
     int size = 8;
@@ -246,6 +260,7 @@ int main() try {
     test_range_copy();
     test_circle_inner_radius();
     test_wall_bounds();
+    test_walls_without_groups();
     test_mean_info();
 
     return 0;
