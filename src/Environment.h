@@ -33,7 +33,7 @@ public:
     virtual void render() = 0;
 };
 
-typedef Environment* EnvHandle;
+typedef Environment *EnvHandle;
 
 } // namespace environment
 } // namespace magent

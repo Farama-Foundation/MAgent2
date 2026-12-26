@@ -90,8 +90,8 @@ DLL_EXPORT int env_render_next_file(EnvHandle game) {
  *  GridWorld special
  */
 // agent
-DLL_EXPORT int gridworld_register_agent_type(EnvHandle game, const char *name, int n,
-                                  const char **keys, float *values) {
+DLL_EXPORT int gridworld_register_agent_type(EnvHandle game, const char *name, int n, const char **keys,
+                                             float *values) {
     LOG(TRACE) << "gridworld register agent type.  ";
     ((::magent::gridworld::GridWorld *)game)->register_agent_type(name, n, keys, values);
     return 0;
@@ -103,8 +103,8 @@ DLL_EXPORT int gridworld_new_group(EnvHandle game, const char *agent_type_Name, 
     return 0;
 }
 
-DLL_EXPORT int gridworld_add_agents(EnvHandle game, GroupHandle group, int n, const char *method,
-                         const int *pos_x, const int *pos_y, const int *dir) {
+DLL_EXPORT int gridworld_add_agents(EnvHandle game, GroupHandle group, int n, const char *method, const int *pos_x,
+                                    const int *pos_y, const int *dir) {
     LOG(TRACE) << "gridworld add agents.  ";
     ((::magent::gridworld::GridWorld *)game)->add_agents(group, n, method, pos_x, pos_y, dir);
     return 0;
@@ -137,7 +137,7 @@ DLL_EXPORT int gridworld_define_event_node(EnvHandle game, int no, int op, int *
 }
 
 DLL_EXPORT int gridworld_add_reward_rule(EnvHandle game, int on, int *receiver, float *value, int n_receiver,
-                              bool is_terminal, bool auto_value) {
+                                         bool is_terminal, bool auto_value) {
     LOG(TRACE) << "gridworld add reward rule";
     ((::magent::gridworld::GridWorld *)game)->add_reward_rule(on, receiver, value, n_receiver, is_terminal, auto_value);
     return 0;

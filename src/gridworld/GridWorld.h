@@ -23,19 +23,15 @@
 namespace magent {
 namespace gridworld {
 
-
 // the statistical recorder
 struct StatRecorder {
     int both_attack;
 
-    void reset() {
-        both_attack = 0;
-    }
+    void reset() { both_attack = 0; }
 };
 
-
 // the main engine
-class GridWorld: public Environment {
+class GridWorld : public Environment {
 public:
     GridWorld();
     ~GridWorld() override;
@@ -63,28 +59,26 @@ public:
     // agent
     void register_agent_type(const char *name, int n, const char **keys, float *values);
     void new_group(const char *agent_name, GroupHandle *group);
-    void add_agents(GroupHandle group, int n, const char *method,
-                    const int *pos_x, const int *pos_y, const int *pos_dir);
+    void add_agents(GroupHandle group, int n, const char *method, const int *pos_x, const int *pos_y,
+                    const int *pos_dir);
 
     // reward description
     void define_agent_symbol(int no, int group, int index);
     void define_event_node(int no, int op, int *inputs, int n_inputs);
-    void add_reward_rule(int on, int *receivers, float *values, int n_receiver,
-                         bool is_terminal, bool auto_value);
+    void add_reward_rule(int on, int *receivers, float *values, int n_receiver, bool is_terminal, bool auto_value);
 
 private:
     // reward description
     void init_reward_description();
     void calc_reward();
-    void calc_rule(std::vector<AgentSymbol *> &input_symbols, std::vector<AgentSymbol *> &infer_obj,
-                   RewardRule &rule, int now);
+    void calc_rule(std::vector<AgentSymbol *> &input_symbols, std::vector<AgentSymbol *> &infer_obj, RewardRule &rule,
+                   int now);
     bool calc_event_node(EventNode *node, RewardRule &rule);
     void collect_related_symbol(EventNode &node);
 
     // utility
     // to make channel layout in observation symmetric to every group
-    std::vector<int> make_channel_trans(
-            GroupHandle group, int base, int n_channel, int n_group);
+    std::vector<int> make_channel_trans(GroupHandle group, int base, int n_channel, int n_group);
     int group2channel(GroupHandle group);
     int get_feature_size(GroupHandle group);
 
@@ -96,7 +90,7 @@ private:
     bool goal_mode;      // default = False
     bool large_map_mode; // default = False
     bool mean_mode;
-    int embedding_size;  // default = 0
+    int embedding_size; // default = 0
 
     // game states : map, agent and group
     Map map;
@@ -106,8 +100,8 @@ private:
 
     // reward description
     std::vector<AgentSymbol> agent_symbols;
-    std::vector<EventNode>   event_nodes;
-    std::vector<RewardRule>  reward_rules;
+    std::vector<EventNode> event_nodes;
+    std::vector<RewardRule> reward_rules;
     bool reward_des_initialized;
 
     // action buffer
@@ -127,13 +121,11 @@ private:
     int *counter_x, *counter_y;
 };
 
-
 class Agent {
 public:
-    Agent(AgentType &type, int id, GroupHandle group) : dead(false), absorbed(false), group(group),
-                                                        next_reward(0),
-                                                        type(type),
-                                                        last_op(OP_NULL), op_obj(nullptr), index(0) {
+    Agent(AgentType &type, int id, GroupHandle group)
+        : dead(false), absorbed(false), group(group), next_reward(0), type(type), last_op(OP_NULL), op_obj(nullptr),
+          index(0) {
         this->id = id;
         dir = Direction(rand() % 4);
         hp = type.hp;
@@ -143,17 +135,17 @@ public:
         init_reward();
     }
 
-    Position &get_pos()             { return pos; }
+    Position &get_pos() { return pos; }
     const Position &get_pos() const { return pos; }
     void set_pos(Position pos) { this->pos = pos; }
 
-    Direction get_dir() const   { return dir; }
+    Direction get_dir() const { return dir; }
     void set_dir(Direction dir) { this->dir = dir; }
 
-    AgentType &get_type()             { return type; }
+    AgentType &get_type() { return type; }
     const AgentType &get_type() const { return type; }
 
-    int get_id() const            { return id; }
+    int get_id() const { return id; }
     void get_embedding(float *buf, int size) {
         if (size == 0)
             return;
@@ -174,18 +166,18 @@ public:
         op_obj = nullptr;
         be_involved = false;
     }
-    Reward get_reward()         { return next_reward; }
-    Reward get_last_reward()    { return last_reward; }
+    Reward get_reward() { return next_reward; }
+    Reward get_last_reward() { return last_reward; }
     void add_reward(Reward add) { next_reward += add; }
 
     void set_involved(bool value) { be_involved = value; }
     bool get_involved() { return be_involved; }
 
     void set_action(Action act) { last_action = act; }
-    Action get_action()         { return last_action; }
+    Action get_action() { return last_action; }
 
-    void add_hp(float add) { hp =  std::min(type.hp, hp + add); }
-    float get_hp() const   { return hp; }
+    void add_hp(float add) { hp = std::min(type.hp, hp + add); }
+    float get_hp() const { return hp; }
     void set_hp(float value) { hp = value; }
 
     bool is_dead() const { return dead; }
@@ -196,8 +188,7 @@ public:
     bool starve() {
         if (type.step_recover > 0) {
             add_hp(type.step_recover);
-        }
-        else
+        } else
             be_attack(-type.step_recover);
         return dead;
     }
@@ -215,9 +206,9 @@ public:
     void set_index(int i) { index = i; }
 
     EventOp get_last_op() const { return last_op; }
-    void set_last_op(EventOp op){ last_op = op; }
+    void set_last_op(EventOp op) { last_op = op; }
 
-    void *get_op_obj() const   { return op_obj; }
+    void *get_op_obj() const { return op_obj; }
     void set_op_obj(void *obj) { op_obj = obj; }
 
     void get_goal(Position &center, int &radius) const {
@@ -254,27 +245,22 @@ private:
     int goal_radius;
 };
 
-
 class Group {
 public:
-    Group(AgentType &type) : type(type), dead_ct(0), next_reward(0),
-                             center_x(0), center_y(0) {
-    }
+    Group(AgentType &type) : type(type), dead_ct(0), next_reward(0), center_x(0), center_y(0) {}
 
-    void add_agent(Agent *agent) {
-        agents.push_back(agent);
-    }
+    void add_agent(Agent *agent) { agents.push_back(agent); }
 
-    int get_num()       { return (int)agents.size(); }
+    int get_num() { return (int)agents.size(); }
     int get_alive_num() { return get_num() - dead_ct; }
-    size_t get_size()   { return agents.size(); }
+    size_t get_size() { return agents.size(); }
 
-    std::vector<Agent*> &get_agents() { return agents; }
-    AgentType &get_type()             { return type; }
+    std::vector<Agent *> &get_agents() { return agents; }
+    AgentType &get_type() { return type; }
 
     void set_dead_ct(int ct) { dead_ct = ct; }
-    int  get_dead_ct() const { return dead_ct; }
-    void inc_dead_ct()       { dead_ct++; }
+    int get_dead_ct() const { return dead_ct; }
+    void inc_dead_ct() { dead_ct++; }
 
     void clear() {
         agents.clear();
@@ -282,11 +268,17 @@ public:
     }
 
     void init_reward() { next_reward = 0; }
-    Reward get_reward()         { return next_reward; }
+    Reward get_reward() { return next_reward; }
     void add_reward(Reward add) { next_reward += add; }
 
-    void set_center(float cx, float cy) { center_x = cx; center_y = cy; }
-    void get_center(float &cx,float &cy) { cx = center_x; cy = center_y; }
+    void set_center(float cx, float cy) {
+        center_x = cx;
+        center_y = cy;
+    }
+    void get_center(float &cx, float &cy) {
+        cx = center_x;
+        cy = center_y;
+    }
     void refresh_center() {
         float sum_x = 0, sum_y = 0;
         for (int i = 0; i < agents.size(); i++) {
@@ -299,7 +291,7 @@ public:
 
 private:
     AgentType &type;
-    std::vector<Agent*> agents;
+    std::vector<Agent *> agents;
     int dead_ct;
 
     Reward next_reward; // group reward
@@ -308,20 +300,20 @@ private:
 
 struct MoveAction {
     Agent *agent;
-    int   action;
+    int action;
 };
 
 struct TurnAction {
     Agent *agent;
-    int   action;
+    int action;
 };
 
 struct AttackAction {
     Agent *agent;
-    int   action;
+    int action;
 };
 
-} // namespace magent
 } // namespace gridworld
+} // namespace magent
 
 #endif //MAGNET_GRIDWORLD_GRIDWORLD_H

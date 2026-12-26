@@ -21,8 +21,7 @@ bool strequ(const char *a, const char *b);
  * e.g.  NDPointer<int, 3> multi(linear, {n, m, k}) means transforming "int *linear" to "int (*multi)[m][k]"
  *       the first dimension(n) is useless, so you can also use NDPointer<int, 3> multi(linear, {-1, m, k})
  */
-template <typename T, int DIM>
-class NDPointer {
+template <typename T, int DIM> class NDPointer {
 public:
     NDPointer(T *data, const std::array<int, DIM> raw_dim) {
         this->data = data;
@@ -34,42 +33,33 @@ public:
         }
     }
 
-    template <typename... TT>
-    T &at(TT... arg_index) {
+    template <typename... TT> T &at(TT... arg_index) {
         int index = calc_index(arg_index...);
         return data[index];
     }
     T *data;
 
 private:
-    template <int n>
-    int calc_index(int x) {
-        return multiplier[n] * x;
-    }
+    template <int n> int calc_index(int x) { return multiplier[n] * x; }
 
-    template <int n=0, typename... TT>
-    int calc_index(int x, TT... args) {
-        return multiplier[n] * x + calc_index<n+1>(args...);
+    template <int n = 0, typename... TT> int calc_index(int x, TT... args) {
+        return multiplier[n] * x + calc_index<n + 1>(args...);
     }
 
     int multiplier[DIM];
 };
 
-
 /**
  * Simple Logger
  */
-template <bool throw_exception=false>
-class Logger
-{
+template <bool throw_exception = false> class Logger {
 public:
     Logger(const char *filename, int line) {
         if (filename != nullptr)
             buffer << filename << ":" << line << " : ";
     }
 
-    template <typename T>
-    Logger& operator<<(T const & value) {
+    template <typename T> Logger &operator<<(T const &value) {
         buffer << value;
         return *this;
     }
@@ -99,10 +89,18 @@ private:
 #define LOG_WARNING_ENABLE 0
 #endif
 
-#define LOG_TRACE   if (!LOG_TRACE_ENABLE) ; else magent::utility::Logger<>(nullptr, 0)
-#define LOG_FATAL   magent::utility::Logger<true>(__FILE__, __LINE__)
-#define LOG_ERROR   magent::utility::Logger<>(__FILE__, __LINE__)
-#define LOG_WARNING if (!LOG_WARNING_ENABLE) ; else magent::utility::Logger<>(__FILE__, __LINE__)
+#define LOG_TRACE                                                                                                      \
+    if (!LOG_TRACE_ENABLE)                                                                                             \
+        ;                                                                                                              \
+    else                                                                                                               \
+        magent::utility::Logger<>(nullptr, 0)
+#define LOG_FATAL magent::utility::Logger<true>(__FILE__, __LINE__)
+#define LOG_ERROR magent::utility::Logger<>(__FILE__, __LINE__)
+#define LOG_WARNING                                                                                                    \
+    if (!LOG_WARNING_ENABLE)                                                                                           \
+        ;                                                                                                              \
+    else                                                                                                               \
+        magent::utility::Logger<>(__FILE__, __LINE__)
 
 } // namespace utility
 } // namespace magent
