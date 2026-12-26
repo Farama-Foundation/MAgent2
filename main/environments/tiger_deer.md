@@ -2,7 +2,7 @@
 
 ![image](environments/tiger_deer.gif)
 
-| Environment ID     | `magent2/tiger_deer-v4`                |
+| Environment ID     | `magent2/tiger_deer-v5`                |
 |--------------------|----------------------------------------|
 | Actions            | Discrete                               |
 | Parallel API       | Yes                                    |
@@ -25,8 +25,8 @@ health (they have 10 health to start). At the same time, the deer are trying to 
 import magent2
 import pettingzoo
 
-env = pettingzoo.make("aec", "magent2/tiger_deer-v4")
-parallel_env = pettingzoo.make("parallel", "magent2/tiger_deer-v4")
+env = pettingzoo.make("aec", "magent2/tiger_deer-v5")
+parallel_env = pettingzoo.make("parallel", "magent2/tiger_deer-v5")
 ```
 
 ## Arguments
@@ -34,7 +34,7 @@ parallel_env = pettingzoo.make("parallel", "magent2/tiger_deer-v4")
 ```python
 env = pettingzoo.make(
     "aec",
-    "magent2/tiger_deer-v4",
+    "magent2/tiger_deer-v5",
     map_size=45,
     minimap_mode=False,
     tiger_step_recover=-0.1,
@@ -92,4 +92,6 @@ The observation space is a 3x3 map with 5 channels for deer and 9x9 map with 5 c
 
 ## Version History
 
+* v5 – Each team receives its own actions on the first step after `reset()`.
+  See the [reproducibility notes](../introduction/basic_usage.md#reproducibility).
 * v0: Initial MAgent2 release (0.3.0)

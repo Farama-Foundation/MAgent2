@@ -10,7 +10,7 @@ Import `magent2` once to register all six environments with
 import magent2
 import pettingzoo
 
-env = pettingzoo.make("aec", "magent2/battle-v4", map_size=16, render_mode="human")
+env = pettingzoo.make("aec", "magent2/battle-v5", map_size=16, render_mode="human")
 ```
 
 If you’re upgrading from versioned module imports, remove those imports and
@@ -20,12 +20,12 @@ accept the same environment options.
 
 | Environment                                                   | ID                               |
 |---------------------------------------------------------------|----------------------------------|
-| [Adversarial Pursuit](../environments/adversarial_pursuit.md) | `magent2/adversarial_pursuit-v4` |
-| [Battle](../environments/battle.md)                           | `magent2/battle-v4`              |
-| [Battlefield](../environments/battlefield.md)                 | `magent2/battlefield-v5`         |
-| [Combined Arms](../environments/combined_arms.md)             | `magent2/combined_arms-v6`       |
-| [Gather](../environments/gather.md)                           | `magent2/gather-v5`              |
-| [Tiger Deer](../environments/tiger_deer.md)                   | `magent2/tiger_deer-v4`          |
+| [Adversarial Pursuit](../environments/adversarial_pursuit.md) | `magent2/adversarial_pursuit-v5` |
+| [Battle](../environments/battle.md)                           | `magent2/battle-v5`              |
+| [Battlefield](../environments/battlefield.md)                 | `magent2/battlefield-v6`         |
+| [Combined Arms](../environments/combined_arms.md)             | `magent2/combined_arms-v7`       |
+| [Gather](../environments/gather.md)                           | `magent2/gather-v6`              |
+| [Tiger Deer](../environments/tiger_deer.md)                   | `magent2/tiger_deer-v5`          |
 
 ## Interaction Workflow
 
@@ -52,7 +52,7 @@ observations, rewards, terminations, truncations, and infos.
 import magent2
 import pettingzoo
 
-env = pettingzoo.make("parallel", "magent2/battle-v4", max_cycles=200)
+env = pettingzoo.make("parallel", "magent2/battle-v5", max_cycles=200)
 observations, infos = env.reset(seed=42)
 
 while env.agents:
@@ -80,12 +80,36 @@ import pettingzoo
 from pettingzoo.utils import random_demo
 
 env = pettingzoo.make(
-    "aec", "magent2/battle-v4", map_size=16, max_cycles=50, render_mode="human"
+    "aec", "magent2/battle-v5", map_size=16, max_cycles=50, render_mode="human"
 )
 random_demo(env, render=True, episodes=1)
 ```
 
 For more details on the API components, see the [PettingZoo Basic Usage page](https://pettingzoo.farama.org/content/basic_usage/).
+
+## Reproducibility
+
+To replay an experiment from [MAgent2 0.3.5](https://github.com/Farama-Foundation/MAgent2/releases/tag/0.3.5),
+pin `magent2==0.3.5` and use the original versioned imports. With the IDs above,
+the same seed and actions can produce a different trajectory from the first step.
+
+* After `reset()`, each team now receives its own actions. Previously, later
+  teams could receive earlier teams’ actions because the environment counted
+  agents before populating the map. Gather has only one controlled team, so
+  this fix does not change its actions ([#125](https://github.com/Farama-Foundation/MAgent2/pull/125)).
+* When a group dies out, `state()` now leaves its channels empty instead of
+  raising `ValueError`. This lets you record the final state of the episode
+  ([#126](https://github.com/Farama-Foundation/MAgent2/pull/126)).
+
+Several engine fixes also matter when comparing runs that hit edge cases.
+Copied ranges now retain their bounds and all coordinate offsets
+([#104](https://github.com/Farama-Foundation/MAgent2/pull/104)).
+The engine initializes every cell in circular range masks, rejects walls
+outside the map and excludes agents that have yet to act from action counts
+([#148](https://github.com/Farama-Foundation/MAgent2/pull/148)).
+Map queries no longer access an invalid group, and resetting the world
+clears pending moves, turns and attacks
+([#149](https://github.com/Farama-Foundation/MAgent2/pull/149)).
 
 ## Creating New Environments
 

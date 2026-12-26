@@ -78,7 +78,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="color-scheme" content="light dark">
     <meta name="description" content="">
-    <meta property="og:title" content="MAgent2 Documentation" />
+    <meta property="og:title" content="Basic Usage" />
     <meta property="og:type" content="website" />
     <meta property="og:description" content="" />
     <meta property="og:url" content="https://magent2.farama.org/introduction/basic_usage/" /><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -86,11 +86,11 @@
 <link rel="alternate" type="text/markdown" href="../basic_usage.md" /><link rel="index" title="Index" href="../../genindex/" /><link rel="search" title="Search" href="../../search/" /><link rel="next" title="Key Concepts" href="../key_concepts/" /><link rel="prev" title="Installation" href="../../" />
         <link rel="canonical" href="https://magent2.farama.org/introduction/basic_usage/" />
 
-    <link rel="shortcut icon" href="../../_static/magent2.svg"/><!-- Generated with Sphinx 9.2.0 and Celshast 0.0.4 -->
+    <link rel="shortcut icon" href="../../_static/magent2.svg"/><!-- Generated with Sphinx 9.2.0 and Celshast 0.0.5 -->
         <title>Basic Usage - MAgent2 Documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
-    <link rel="stylesheet" type="text/css" href="../../_static/styles/celshast.css?v=c1bb3f29" />
-    <link rel="stylesheet" type="text/css" href="../../_static/styles/celshast-extensions.css?v=229a3378" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/celshast.css?v=b3f69a25" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/celshast-extensions.css?v=e06adabd" />
     
     
 
@@ -116,12 +116,21 @@
     }
   }
 </style></head>
-  <body>
+  <body data-theme="auto">
+    <script>
+      try {
+        const theme = localStorage.getItem("theme");
+        if (theme === "light" || theme === "dark") document.body.dataset.theme = theme;
+      } catch {
+        // Storage may be blocked. The system preference still works.
+      }
+    </script>
+    <a class="skip-link" href="#celshast-main">Skip to content</a>
     <header class="farama-header" aria-label="Farama header">
       <div class="farama-header__container">
         <div class="farama-header__left--mobile">
           <label class="nav-overlay-icon" for="__navigation">
-            <div class="visually-hidden">Toggle site navigation sidebar</div>
+            <span class="visually-hidden">Toggle site navigation</span>
             <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <defs></defs>
               <line x1="0.5" y1="4" x2="23.5" y2="4"></line>
@@ -132,27 +141,28 @@
         </div>
         <div class="farama-header__left farama-header__center--mobile">
           <a href="../../">
-              <img class="farama-header__logo only-light" src="../../_static/img/magent2.svg" alt="Light Logo"/>
-              <img class="farama-header__logo only-dark" src="../../_static/img/magent2-white.svg" alt="Dark Logo"/>
+              <img class="farama-header__logo only-light" src="../../_static/img/magent2.svg" alt=""/>
+              <img class="farama-header__logo only-dark" src="../../_static/img/magent2-white.svg" alt=""/>
             <span class="farama-header__title">MAgent2 Documentation</span>
           </a>
         </div>
         <div class="farama-header__right">
+          <noscript><a href="https://farama.org">Farama</a></noscript>
           <div class="farama-header-menu">
-            <button class="farama-header-menu__btn" aria-label="Open Farama Menu" aria-expanded="false" aria-haspopup="true" aria-controls="farama-menu">
-              <img class="farama-black-logo-invert" src="../../_static/img/farama-logo-header.svg">
-              <svg viewBox="0 0 24 24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <button class="farama-header-menu__btn" aria-label="Open Farama menu" aria-expanded="false" aria-haspopup="dialog" aria-controls="farama-menu">
+              <img class="farama-black-logo-invert" src="../../_static/img/farama-logo-header.svg" alt="">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <polyline style="stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-width: 2px;" points="1 7 12 18 23 7"></polyline>
               </svg>
             </button>
-            <div class="farama-header-menu-container farama-hidden" aria-hidden="true" id="farama-menu">
+            <dialog class="farama-header-menu-container" aria-label="Farama Foundation" id="farama-menu">
               <div class="farama-header-menu__header">
                 <a href="https://farama.org">
-                  <img class="farama-header-menu__logo farama-white-logo-invert" src="../../_static/img/farama_solid_white.svg" alt="Farama Foundation logo">
+                  <img class="farama-header-menu__logo farama-white-logo-invert" src="../../_static/img/farama_solid_white.svg" alt="">
                   <span>Farama Foundation</span>
                 </a>
                 <div class="farama-header-menu-header__right">
-                  <button id="farama-close-menu">
+                  <button id="farama-close-menu" aria-label="Close Farama menu" autofocus>
                     <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor"
                       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-close">
                       <line x1="3" y1="21" x2="21" y2="3"></line>
@@ -162,18 +172,14 @@
                 </div>
               </div>
               <div class="farama-header-menu__body">
-                <!-- Response from farama.org/api/projects.json -->
+                <a href="https://farama.org">Browse Farama projects</a>
               </div>
-            </div>
+            </dialog>
           </div>
         </div>
       </div>
     </header>
 
-    
-    <script>
-      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
-    </script>
     
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
@@ -247,37 +253,13 @@
 </label>
 
 <div class="page">
-  <!--<header class="mobile-header">
-    <div class="header-left">
-      <label class="nav-overlay-icon" for="__navigation">
-        <div class="visually-hidden">Toggle site navigation sidebar</div>
-        <i class="icon"><svg><use href="#svg-menu"></use></svg></i>
-      </label>
-    </div>
-    <div class="header-center">
-      <a href="../../"><div class="brand">MAgent2 Documentation</div></a>
-    </div>
-    <div class="header-right">
-      <div class="theme-toggle-container theme-toggle-header">
-        <button class="theme-toggle">
-          <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
-          <svg class="theme-icon-when-auto"><use href="#svg-sun-half"></use></svg>
-          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
-          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
-        </button>
-      </div>
-      <label class="toc-overlay-icon toc-header-icon" for="__toc">
-        <div class="visually-hidden">Toggle table of contents sidebar</div>
-        <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
-      </label>
-    </div>
-  </header>-->
-  <aside class="sidebar-drawer">
+  <aside class="sidebar-drawer" id="site-navigation" aria-label="Site navigation">
     <div class="sidebar-container">
       
-      <div class="sidebar-sticky"><a class="farama-sidebar__title" href="../../">
-      <img class="farama-header__logo only-light" src="../../_static/img/magent2.svg" alt="Light Logo"/>
-      <img class="farama-header__logo only-dark" src="../../_static/img/magent2-white.svg" alt="Dark Logo"/>
+      <div class="sidebar-sticky">
+        <button class="drawer-close" aria-label="Close navigation">&times;</button><a class="farama-sidebar__title" href="../../">
+      <img class="farama-header__logo only-light" src="../../_static/img/magent2.svg" alt=""/>
+      <img class="farama-header__logo only-dark" src="../../_static/img/magent2-white.svg" alt=""/>
     <span class="farama-header__title">MAgent2 Documentation</span>
   </a><form class="sidebar-search-container" method="get" action="../../search/" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -287,7 +269,7 @@
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
   <p class="caption" role="heading"><span class="caption-text">Introduction</span></p>
 <ul class="current">
-<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Basic Usage</a></li>
+<li class="toctree-l1 current current-page"><a aria-current="page" class="current reference internal" href="#">Basic Usage</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../key_concepts/">Key Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">API</span></p>
@@ -343,7 +325,7 @@
   </a>
 </div><div class="theme-toggle-container theme-toggle-content">
               <button class="theme-toggle" title="Toggle color theme">
-                <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
+                <span class="visually-hidden">Toggle color theme</span>
                 <svg class="theme-icon-when-auto">
                   <use href="#svg-sun-half"></use>
                 </svg>
@@ -356,13 +338,13 @@
               </button>
             </div>
             <label class="toc-overlay-icon toc-content-icon" for="__toc">
-              <div class="visually-hidden">Toggle table of contents sidebar</div>
+              <span class="visually-hidden">Toggle table of contents</span>
               <i class="icon"><svg>
                   <use href="#svg-toc"></use>
                 </svg></i>
             </label>
           </div>
-          <article role="main">
+          <article role="main" id="celshast-main" tabindex="-1">
             
             <section class="tex2jax_ignore mathjax_ignore" id="basic-usage">
 <h1>Basic Usage<a class="headerlink" href="#basic-usage" title="Link to this heading">¶</a></h1>
@@ -374,7 +356,7 @@
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">magent2</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pettingzoo</span>
 
-<span class="n">env</span> <span class="o">=</span> <span class="n">pettingzoo</span><span class="o">.</span><span class="n">make</span><span class="p">(</span><span class="s2">"aec"</span><span class="p">,</span> <span class="s2">"magent2/battle-v4"</span><span class="p">,</span> <span class="n">map_size</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">render_mode</span><span class="o">=</span><span class="s2">"human"</span><span class="p">)</span>
+<span class="n">env</span> <span class="o">=</span> <span class="n">pettingzoo</span><span class="o">.</span><span class="n">make</span><span class="p">(</span><span class="s2">"aec"</span><span class="p">,</span> <span class="s2">"magent2/battle-v5"</span><span class="p">,</span> <span class="n">map_size</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">render_mode</span><span class="o">=</span><span class="s2">"human"</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>If you’re upgrading from versioned module imports, remove those imports and
@@ -390,22 +372,22 @@ accept the same environment options.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../../environments/adversarial_pursuit/"><span class="std std-doc">Adversarial Pursuit</span></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">magent2/adversarial_pursuit-v4</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">magent2/adversarial_pursuit-v5</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../../environments/battle/"><span class="std std-doc">Battle</span></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">magent2/battle-v4</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">magent2/battle-v5</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../../environments/battlefield/"><span class="std std-doc">Battlefield</span></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">magent2/battlefield-v5</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">magent2/battlefield-v6</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../../environments/combined_arms/"><span class="std std-doc">Combined Arms</span></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">magent2/combined_arms-v6</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">magent2/combined_arms-v7</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../../environments/gather/"><span class="std std-doc">Gather</span></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">magent2/gather-v5</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">magent2/gather-v6</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../../environments/tiger_deer/"><span class="std std-doc">Tiger Deer</span></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">magent2/tiger_deer-v4</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">magent2/tiger_deer-v5</span></code></p></td>
 </tr>
 </tbody>
 </table>
@@ -433,7 +415,7 @@ observations, rewards, terminations, truncations, and infos.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">magent2</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pettingzoo</span>
 
-<span class="n">env</span> <span class="o">=</span> <span class="n">pettingzoo</span><span class="o">.</span><span class="n">make</span><span class="p">(</span><span class="s2">"parallel"</span><span class="p">,</span> <span class="s2">"magent2/battle-v4"</span><span class="p">,</span> <span class="n">max_cycles</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
+<span class="n">env</span> <span class="o">=</span> <span class="n">pettingzoo</span><span class="o">.</span><span class="n">make</span><span class="p">(</span><span class="s2">"parallel"</span><span class="p">,</span> <span class="s2">"magent2/battle-v5"</span><span class="p">,</span> <span class="n">max_cycles</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
 <span class="n">observations</span><span class="p">,</span> <span class="n">infos</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
 
 <span class="k">while</span> <span class="n">env</span><span class="o">.</span><span class="n">agents</span><span class="p">:</span>
@@ -459,12 +441,36 @@ same way.</p>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pettingzoo.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">random_demo</span>
 
 <span class="n">env</span> <span class="o">=</span> <span class="n">pettingzoo</span><span class="o">.</span><span class="n">make</span><span class="p">(</span>
-    <span class="s2">"aec"</span><span class="p">,</span> <span class="s2">"magent2/battle-v4"</span><span class="p">,</span> <span class="n">map_size</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">max_cycles</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">render_mode</span><span class="o">=</span><span class="s2">"human"</span>
+    <span class="s2">"aec"</span><span class="p">,</span> <span class="s2">"magent2/battle-v5"</span><span class="p">,</span> <span class="n">map_size</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">max_cycles</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">render_mode</span><span class="o">=</span><span class="s2">"human"</span>
 <span class="p">)</span>
 <span class="n">random_demo</span><span class="p">(</span><span class="n">env</span><span class="p">,</span> <span class="n">render</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">episodes</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>For more details on the API components, see the <a class="reference external" href="https://pettingzoo.farama.org/content/basic_usage/">PettingZoo Basic Usage page</a>.</p>
+</section>
+<section id="reproducibility">
+<h2>Reproducibility<a class="headerlink" href="#reproducibility" title="Link to this heading">¶</a></h2>
+<p>To replay an experiment from <a class="reference external" href="https://github.com/Farama-Foundation/MAgent2/releases/tag/0.3.5">MAgent2 0.3.5</a>,
+pin <code class="docutils literal notranslate"><span class="pre">magent2==0.3.5</span></code> and use the original versioned imports. With the IDs above,
+the same seed and actions can produce a different trajectory from the first step.</p>
+<ul class="simple">
+<li><p>After <code class="docutils literal notranslate"><span class="pre">reset()</span></code>, each team now receives its own actions. Previously, later
+teams could receive earlier teams’ actions because the environment counted
+agents before populating the map. Gather has only one controlled team, so
+this fix does not change its actions (<a class="reference external" href="https://github.com/Farama-Foundation/MAgent2/pull/125">#125</a>).</p></li>
+<li><p>When a group dies out, <code class="docutils literal notranslate"><span class="pre">state()</span></code> now leaves its channels empty instead of
+raising <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. This lets you record the final state of the episode
+(<a class="reference external" href="https://github.com/Farama-Foundation/MAgent2/pull/126">#126</a>).</p></li>
+</ul>
+<p>Several engine fixes also matter when comparing runs that hit edge cases.
+Copied ranges now retain their bounds and all coordinate offsets
+(<a class="reference external" href="https://github.com/Farama-Foundation/MAgent2/pull/104">#104</a>).
+The engine initializes every cell in circular range masks, rejects walls
+outside the map and excludes agents that have yet to act from action counts
+(<a class="reference external" href="https://github.com/Farama-Foundation/MAgent2/pull/148">#148</a>).
+Map queries no longer access an invalid group, and resetting the world
+clears pending moves, turns and attacks
+(<a class="reference external" href="https://github.com/Farama-Foundation/MAgent2/pull/149">#149</a>).</p>
 </section>
 <section id="creating-new-environments">
 <h2>Creating New Environments<a class="headerlink" href="#creating-new-environments" title="Link to this heading">¶</a></h2>
@@ -530,10 +536,11 @@ same way.</p>
           
         </footer>
       </div>
-      <aside class="toc-drawer">
+      <aside id="page-contents" aria-label="On this page" class="toc-drawer">
         
         
         <div class="toc-sticky toc-scroll">
+          <button class="drawer-close" aria-label="Close table of contents">&times;</button>
           <div class="toc-title-container">
             <span class="toc-title">
               On this page
@@ -547,6 +554,7 @@ same way.</p>
 <li><a class="reference internal" href="#interaction-workflow">Interaction Workflow</a></li>
 <li><a class="reference internal" href="#parallel-api">Parallel API</a></li>
 <li><a class="reference internal" href="#demo">Demo</a></li>
+<li><a class="reference internal" href="#reproducibility">Reproducibility</a></li>
 <li><a class="reference internal" href="#creating-new-environments">Creating New Environments</a></li>
 </ul>
 </li>
@@ -561,55 +569,61 @@ same way.</p>
     </div>
   </div>
 </div>
-    <script>
-      const toggleMenu = () => {
-        const menuBtn = document.querySelector(".farama-header-menu__btn");
-        const menuContainer = document.querySelector(".farama-header-menu-container");
-        if (document.querySelector(".farama-header-menu").classList.contains("active")) {
-          menuBtn.setAttribute("aria-expanded", "false");
-          menuContainer.setAttribute("aria-hidden", "true");
-        } else {
-          menuBtn.setAttribute("aria-expanded", "true");
-          menuContainer.setAttribute("aria-hidden", "false");
-        }
-        document.querySelector(".farama-header-menu").classList.toggle("active");
-      }
-
-      document.querySelector(".farama-header-menu__btn").addEventListener("click", toggleMenu);
-      document.getElementById("farama-close-menu").addEventListener("click", toggleMenu);
-    </script>
-
-    <script src="../../_static/documentation_options.js?v=a5603611"></script>
-    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
-    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script src="../../_static/scripts/celshast.js?v=87571037"></script>
+      <script src="../../_static/documentation_options.js?v=a5603611"></script>
+      
+    
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      
+    
+      
+      <template id="search-highlighter"><script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script></template>
+      <script>
+        (() => {
+          const script = document.getElementById("search-highlighter").content.querySelector("script");
+          const disable = () => { window.SPHINX_HIGHLIGHT_ENABLED = false; };
+          try {
+            localStorage.getItem("sphinx_highlight_terms");
+          } catch {
+            disable();
+            return;
+          }
+          script.onerror = disable;
+          script.async = false;
+          document.head.append(script);
+        })();
+      </script>
+      
+    
+      <script src="../../_static/scripts/celshast.js?v=1225288b"></script>
+      
     
     <script defer src="https://farama.org/assets/docs/shared.js"></script>
 
     
     <script>
       const versioningConfig = {
-        githubUser: 'Farama-Foundation',
-        githubRepo: 'MAgent2',
+        githubUser: "Farama-Foundation",
+        githubRepo: "MAgent2",
       };
-      fetch('/main/_static/versioning/versioning_menu.html').then(response => {
-        if (response.status === 200) {
-            response.text().then(text => {
-                const container = document.createElement("div");
-                container.innerHTML = text;
-                document.querySelector("body").appendChild(container);
-                // innerHtml doenst evaluate scripts, we need to add them dynamically
-                Array.from(container.querySelectorAll("script")).forEach(oldScript => {
-                    const newScript = document.createElement("script");
-                    Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
-                    newScript.appendChild(document.createTextNode(oldScript.innerHTML));
-                    oldScript.parentNode.replaceChild(newScript, oldScript);
-                });
-            });
-        } else {
-            console.warn("Unable to load versioning menu", response);
-        }
-      });
+      fetch("/main/_static/versioning/versioning_menu.html")
+        .then(response => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return response.text();
+        })
+        .then(html => {
+          const template = document.createElement("template");
+          template.innerHTML = html;
+          if (!template.content.querySelector(".versions_menu")) return;
+          // Scripts in template content are inert. Activate the shared menu scripts.
+          for (const script of template.content.querySelectorAll("script")) {
+            const active = document.createElement("script");
+            active.textContent = script.textContent;
+            script.replaceWith(active);
+          }
+          const toolbar = document.querySelector(".content-icon-container");
+          (toolbar || document.body).prepend(template.content);
+        })
+        .catch(error => console.warn("Unable to load versioning menu", error));
     </script>
 
     </body>
