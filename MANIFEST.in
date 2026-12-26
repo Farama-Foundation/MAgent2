@@ -1,19 +1,6 @@
-# Include the CMakeLists.txt file
+# setuptools discovers the Python packages. Build the native library from source.
 include CMakeLists.txt
-
-# Recursively include everything in the src directory
-recursive-include src *
-
-# Include all files in the environments, config, and scenarios directories within the magent2 package
-recursive-include magent2/environments *
-recursive-include magent2/config *
-recursive-include magent2/scenarios *
-include magent2/__init__.py
-
-# Include dynamic library files
-include *.dylib
-include *.dll
-include *.so
+recursive-include src *.cc *.h
 
 # Include gif files
 include *.gif

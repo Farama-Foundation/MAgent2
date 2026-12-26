@@ -14,14 +14,14 @@ def _load_lib():
     if platform.system() not in ("Darwin", "Linux", "Windows"):
         raise BaseException("unsupported system: " + platform.system())
 
-    # setup.py copies the built library to the interpreter-specific extension
-    # path (magent2/libmagent<EXT_SUFFIX>, e.g. libmagent.cpython-312-darwin.so
-    # or libmagent.cp312-win_amd64.pyd), so load it from that same name.
+    # CMake uses setuptools' extension filename in the installed package.
     ext_suffix = sysconfig.get_config_var("EXT_SUFFIX")
     path_to_so_file = os.path.join(lib_path, "libmagent" + ext_suffix)
 
     if not os.path.exists(path_to_so_file):
-        raise FileNotFoundError(f"Could not find the DLL file at: {path_to_so_file}")
+        raise FileNotFoundError(
+            f"Could not find the MAgent2 library at: {path_to_so_file}"
+        )
 
     lib = ctypes.CDLL(path_to_so_file, ctypes.RTLD_GLOBAL)
     return lib

@@ -18,4 +18,9 @@ set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DDEBUG")
 
 # runtime library
 add_library(magent SHARED ${LIB_SRC_FILES})
+if(DEFINED MAGENT_PYTHON_FILENAME)
+  # setuptools supplies the full name, including the platform-specific suffix.
+  set_target_properties(magent PROPERTIES
+    PREFIX "" OUTPUT_NAME "${MAGENT_PYTHON_FILENAME}" SUFFIX "")
+endif()
 add_executable(testlib ${LIB_SRC_FILES})

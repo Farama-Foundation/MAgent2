@@ -1,10 +1,13 @@
 import importlib
+import sysconfig
+from pathlib import Path
 
 import pytest
 from pettingzoo import make
 from pettingzoo.utils.env import AECEnv, ParallelEnv
 
 import magent2
+from magent2.c_lib import _LIB
 
 
 ENVIRONMENT_IDS = (
@@ -20,6 +23,21 @@ ENVIRONMENT_IDS = (
 def test_version():
     assert hasattr(magent2, "__version__"), "Version should not be None"
     assert isinstance(magent2.__version__, str), "Version should be a string"
+
+
+def test_packaged_library():
+    """The loaded library must come from this installation, regardless of venv layout."""
+    package = Path(magent2.__file__).parent
+    extension = package / ("libmagent" + sysconfig.get_config_var("EXT_SUFFIX"))
+    assert extension.samefile(_LIB._name)
+    for name in (
+        "libmagent.so",
+        "libmagent.dylib",
+        "magent.dll",
+        "testlib",
+        "testlib.exe",
+    ):
+        assert not (package / name).exists()
 
 
 def test_import_environments():
@@ -48,11 +66,13 @@ def test_make_environments(environment_id, api, env_type):
     try:
         assert isinstance(env, env_type)
         assert env.metadata["name"] == environment_id.replace("-v", "_v")
-        env.reset(seed=42)
         if api == "aec":
+            env.reset(seed=42)
             agent = env.agent_selection
             env.step(env.action_space(agent).sample())
         else:
+            observations, infos = env.reset(seed=42)
+            assert observations.keys() == infos.keys() == set(env.agents)
             actions = {agent: env.action_space(agent).sample() for agent in env.agents}
             _, _, _, truncations, _ = env.step(actions)
             assert all(truncations.values())
