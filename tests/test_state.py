@@ -1,6 +1,8 @@
 """Tests for the global state of the MAgent2 environments."""
 
+import numpy as np
 import pettingzoo
+import pytest
 
 import magent2  # noqa: F401 - registers the environments with PettingZoo
 
@@ -30,4 +32,35 @@ def test_state_after_a_group_is_wiped_out():
     # presence channels: 1 + 2 * group index (deer 1, tigers 3)
     assert state[:, :, 1 + 2 * tiger.value].sum() == 0
     assert state[:, :, 1 + 2 * deer.value].sum() == env.env.get_num(deer)
+    env.close()
+
+
+@pytest.mark.parametrize("minimap_mode", [False, True])
+def test_state_extra_features_with_an_uncontrolled_group(minimap_mode):
+    """In gather the food is a group in state() but has no agents in the env."""
+    env = pettingzoo.make(
+        "parallel",
+        "magent2/gather-v6",
+        extra_features=True,
+        minimap_mode=minimap_mode,
+    )
+    env.reset(seed=0)
+    env.step({agent: 1 for agent in env.agents})
+    state = env.state()
+    handles = env.env.get_handles()
+    features_start = 1 + 2 * len(handles)
+
+    for handle in handles:
+        pos_x, pos_y = zip(*env.env.get_pos(handle))
+        features = env.env.get_observation(handle)[1]
+        # features are [one hot action, last reward, (x, y in minimap mode)]
+        if minimap_mode:
+            features = features[:, :-2]
+        n_action = features.shape[1] - 1
+        assert np.all(state[pos_x, pos_y, 1 + 2 * handle.value] == 1)
+        np.testing.assert_array_equal(
+            state[pos_x, pos_y, features_start : features_start + n_action],
+            features[:, :-1],
+        )
+        np.testing.assert_array_equal(state[pos_x, pos_y, -1], features[:, -1])
     env.close()

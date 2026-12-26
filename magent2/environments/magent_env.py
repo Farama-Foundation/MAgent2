@@ -242,7 +242,7 @@ class magent_parallel_env(ParallelEnv):
                         state.shape[2]
                         - (
                             1
-                            + len(self.team_sizes) * 2
+                            + len(self._all_handles) * 2
                             + features.shape[1]
                             - self._minimap_features
                         ),
@@ -255,7 +255,7 @@ class magent_parallel_env(ParallelEnv):
                 rewards = rewards.reshape(len(rewards), 1)
                 state_features = np.hstack((actions, rewards))
 
-                state[pos_x, pos_y, 1 + len(self.team_sizes) * 2 :] = state_features
+                state[pos_x, pos_y, 1 + len(self._all_handles) * 2 :] = state_features
         return state
 
     def step(self, all_actions):
