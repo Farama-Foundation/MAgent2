@@ -7,7 +7,7 @@
 :name: combined_arms
 ```
 
-| Environment ID     | `magent2/combined_arms-v6` |
+| Environment ID     | `magent2/combined_arms-v7` |
 |--------------------|------------------------------------------------------------------------------------|
 | Actions            | Discrete                                                                           |
 | Parallel API       | Yes                                                                                |
@@ -31,8 +31,8 @@ their own team (they just are not rewarded for doing so). Agents slowly regain H
 import magent2
 import pettingzoo
 
-env = pettingzoo.make("aec", "magent2/combined_arms-v6")
-parallel_env = pettingzoo.make("parallel", "magent2/combined_arms-v6")
+env = pettingzoo.make("aec", "magent2/combined_arms-v7")
+parallel_env = pettingzoo.make("parallel", "magent2/combined_arms-v7")
 ```
 
 ### Arguments
@@ -40,7 +40,7 @@ parallel_env = pettingzoo.make("parallel", "magent2/combined_arms-v6")
 ```python
 env = pettingzoo.make(
     "aec",
-    "magent2/combined_arms-v6",
+    "magent2/combined_arms-v7",
     map_size=45,
     minimap_mode=False,
     step_reward=-0.005,
@@ -128,6 +128,8 @@ last_reward(extra_features=True)| 1
 
 ### Version History
 
+* v7 – Each team receives its own actions on the first step after `reset()`.
+  See the [reproducibility notes](../introduction/basic_usage.md#reproducibility).
 * v0: Initial MAgent2 release (0.3.0)
 
 """
@@ -362,7 +364,7 @@ def generate_map(env, map_size, handles):
 class _parallel_env(magent_parallel_env, EzPickle):
     metadata = {
         "render_modes": ["human", "rgb_array"],
-        "name": "combined_arms_v6",
+        "name": "combined_arms_v7",
         "render_fps": 5,
     }
 

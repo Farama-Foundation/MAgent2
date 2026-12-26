@@ -10,12 +10,12 @@ from magent2.c_lib import _LIB
 
 
 ENVIRONMENT_IDS = (
-    "adversarial_pursuit-v4",
-    "battle-v4",
-    "battlefield-v5",
-    "combined_arms-v6",
-    "gather-v5",
-    "tiger_deer-v4",
+    "adversarial_pursuit-v5",
+    "battle-v5",
+    "battlefield-v6",
+    "combined_arms-v7",
+    "gather-v6",
+    "tiger_deer-v5",
 )
 
 
@@ -71,7 +71,7 @@ def test_make_environments(environment_id, api, env_type):
 def test_first_step_actions_after_reset():
     """Each team should receive its own actions immediately after each reset."""
     env = pettingzoo.make(
-        "parallel", "magent2/battle-v4", map_size=20, extra_features=True
+        "parallel", "magent2/battle-v5", map_size=20, extra_features=True
     )
     try:
         for seed in (1, 2):

@@ -13,7 +13,7 @@ def test_state_after_a_group_is_wiped_out():
     raise a ValueError on the empty tiger group at that point.
     """
     env = pettingzoo.make(
-        "parallel", "magent2/tiger_deer-v4", map_size=12, max_cycles=500
+        "parallel", "magent2/tiger_deer-v5", map_size=12, max_cycles=500
     )
     env.reset(seed=0)
     steps = 0

@@ -13,12 +13,12 @@ import magent2  # noqa: F401 - registers the environments with PettingZoo
 
 # Use small maps where possible. Battlefield requires at least 46 and Gather is fixed.
 MAP_KWARGS = {
-    "magent2/adversarial_pursuit-v4": {"map_size": 20},
-    "magent2/battle-v4": {"map_size": 20},
-    "magent2/battlefield-v5": {"map_size": 46},
-    "magent2/combined_arms-v6": {"map_size": 20},
-    "magent2/gather-v5": {},
-    "magent2/tiger_deer-v4": {"map_size": 20},
+    "magent2/adversarial_pursuit-v5": {"map_size": 20},
+    "magent2/battle-v5": {"map_size": 20},
+    "magent2/battlefield-v6": {"map_size": 46},
+    "magent2/combined_arms-v7": {"map_size": 20},
+    "magent2/gather-v6": {},
+    "magent2/tiger_deer-v5": {"map_size": 20},
 }
 NUM_CYCLES = 20
 
@@ -65,7 +65,7 @@ def test_parallel_seed(env_id, env_kwargs):
 
 def test_state(env_id, env_kwargs):
     # Gather rebuilds the full state after each of its roughly 500 agents acts.
-    num_cycles = 2 if env_id == "magent2/gather-v5" else NUM_CYCLES
+    num_cycles = 2 if env_id == "magent2/gather-v6" else NUM_CYCLES
     with (
         closing(pettingzoo.make("aec", env_id, **env_kwargs)) as env,
         closing(pettingzoo.make("parallel", env_id, **env_kwargs)) as parallel_env,

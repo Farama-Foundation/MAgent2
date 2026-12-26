@@ -7,7 +7,7 @@
 :name: gather
 ```
 
-| Environment ID     | `magent2/gather-v5` |
+| Environment ID     | `magent2/gather-v6` |
 |--------------------|-------------------------------------------|
 | Actions            | Discrete                                  |
 | Parallel API       | Yes                                       |
@@ -31,8 +31,8 @@ scarce. When food is scarce, agents may attack each other to try to monopolize t
 import magent2
 import pettingzoo
 
-env = pettingzoo.make("aec", "magent2/gather-v5")
-parallel_env = pettingzoo.make("parallel", "magent2/gather-v5")
+env = pettingzoo.make("aec", "magent2/gather-v6")
+parallel_env = pettingzoo.make("parallel", "magent2/gather-v6")
 ```
 
 ### Arguments
@@ -40,7 +40,7 @@ parallel_env = pettingzoo.make("parallel", "magent2/gather-v5")
 ```python
 env = pettingzoo.make(
     "aec",
-    "magent2/gather-v5",
+    "magent2/gather-v6",
     minimap_mode=False,
     step_reward=-0.01,
     attack_penalty=-0.1,
@@ -116,6 +116,8 @@ last_reward(extra_features=True)| 1
 
 ### Version History
 
+* v6 – The engine clears pending actions on reset, and `state()` handles empty groups.
+  See the [reproducibility notes](../introduction/basic_usage.md#reproducibility).
 * v0: Initial MAgent2 release (0.3.0)
 
 """
@@ -219,7 +221,7 @@ def get_config(
 class _parallel_env(magent_parallel_env, EzPickle):
     metadata = {
         "render_modes": ["human", "rgb_array"],
-        "name": "gather_v5",
+        "name": "gather_v6",
         "render_fps": 5,
     }
 

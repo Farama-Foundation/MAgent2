@@ -7,7 +7,7 @@
 :name: battlefield
 ```
 
-| Environment ID     | `magent2/battlefield-v5` |
+| Environment ID     | `magent2/battlefield-v6` |
 |--------------------|------------------------------------------------|
 | Actions            | Discrete                                       |
 | Parallel API       | Yes                                            |
@@ -35,8 +35,8 @@ Like all MAgent2 environments, agents can either move or attack each turn. An at
 import magent2
 import pettingzoo
 
-env = pettingzoo.make("aec", "magent2/battlefield-v5")
-parallel_env = pettingzoo.make("parallel", "magent2/battlefield-v5")
+env = pettingzoo.make("aec", "magent2/battlefield-v6")
+parallel_env = pettingzoo.make("parallel", "magent2/battlefield-v6")
 ```
 
 ### Arguments
@@ -44,7 +44,7 @@ parallel_env = pettingzoo.make("parallel", "magent2/battlefield-v5")
 ```python
 env = pettingzoo.make(
     "aec",
-    "magent2/battlefield-v5",
+    "magent2/battlefield-v6",
     map_size=80,
     minimap_mode=False,
     step_reward=-0.005,
@@ -133,6 +133,8 @@ last_reward(extra_features=True)| 1
 
 ### Version History
 
+* v6 – Each team receives its own actions on the first step after `reset()`.
+  See the [reproducibility notes](../introduction/basic_usage.md#reproducibility).
 * v0: Initial MAgent2 release (0.3.0)
 
 """
@@ -186,7 +188,7 @@ _make_aec = aec_factory(_make_parallel)
 class _parallel_env(magent_parallel_env, EzPickle):
     metadata = {
         "render_modes": ["human", "rgb_array"],
-        "name": "battlefield_v5",
+        "name": "battlefield_v6",
         "render_fps": 5,
     }
 
