@@ -1,5 +1,8 @@
 [![Python](https://img.shields.io/pypi/pyversions/magent2.svg)](https://pypi.org/project/magent2/)
-[![PyPI Version](https://img.shields.io/pypi/v/magent2)](https://pypi.org/project/magent2)
+[![PyPI version](https://img.shields.io/pypi/v/magent2.svg)](https://pypi.org/project/magent2/)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Farama-Foundation/MAgent2/build-test-publish.yml?branch=main&label=tests)](https://github.com/Farama-Foundation/MAgent2/actions/workflows/build-test-publish.yml)
+[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://pre-commit.com/)
+[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
 <p align="center">
   <a href="https://magent2.farama.org/">
