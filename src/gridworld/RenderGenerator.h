@@ -15,7 +15,7 @@
 namespace magent {
 namespace gridworld {
 
-struct RenderAttackEvent{
+struct RenderAttackEvent {
     int id;
     int x, y;
 };
@@ -36,9 +36,7 @@ public:
 
     void render_a_frame(std::vector<Group> &groups, const Map &map);
 
-    std::string get_save_dir() {
-        return save_dir;
-    }
+    std::string get_save_dir() { return save_dir; }
 
 private:
     std::string save_dir;

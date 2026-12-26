@@ -17,13 +17,14 @@ static const double PI = 3.1415926536;
 
 class Range {
 public:
-    Range() : width(-1), height(-1), count(0) {
+    Range() : width(-1), height(-1), count(0), x1(0), y1(0), x2(0), y2(0) {
         is_in_range = nullptr;
         dx = dy = nullptr;
     }
 
-    Range(const Range &other) :  width(other.width), height(other.height), count(other.count),
-        x1(other.x1), y1(other.y1), x2(other.x2), y2(other.y2) {
+    Range(const Range &other)
+        : width(other.width), height(other.height), count(other.count), x1(other.x1), y1(other.y1), x2(other.x2),
+          y2(other.y2) {
         is_in_range = new bool[width * height];
         dx = new int[width * height];
         dy = new int[width * height];
@@ -35,27 +36,29 @@ public:
 
     ~Range() {
         if (is_in_range != nullptr)
-            delete [] is_in_range;
+            delete[] is_in_range;
         if (dx != nullptr)
-            delete [] dx;
+            delete[] dx;
         if (dy != nullptr)
-            delete [] dy;
+            delete[] dy;
     }
 
-    bool is_in(int row, int col) const {
-        return is_in_range[row * width + col];
-    }
+    bool is_in(int row, int col) const { return is_in_range[row * width + col]; }
 
-    int get_width()  const { return width; }
+    int get_width() const { return width; }
     int get_height() const { return height; }
 
     void get_range_rela_offset(int &x1, int &y1, int &x2, int &y2) const {
-        x1 = this->x1; y1 = this->y1;
-        x2 = this->x2; y2 = this->y2;
+        x1 = this->x1;
+        y1 = this->y1;
+        x2 = this->x2;
+        y2 = this->y2;
     }
     int add_rela_offset(int x_off, int y_off) {
-        x1 += x_off; x2 += x_off;
-        y1 += y_off; y2 += y_off;
+        x1 += x_off;
+        x2 += x_off;
+        y1 += y_off;
+        y2 += y_off;
         return -1;
     }
 
@@ -105,9 +108,9 @@ protected:
 class SectorRange : public Range {
 public:
     SectorRange(float angle, float radius, int parity) {
-        height = (int)(radius + 0.5);
-        width  = (int)(2 * radius * std::sin(angle / 2 * (PI / 180)) + 0.5);
-        if (width % 2 != parity) {  // fit to parity, pick ceil
+        height = static_cast<int>(std::lround(radius));
+        width = static_cast<int>(std::lround(2 * radius * std::sin(angle / 2 * (PI / 180))));
+        if (width % 2 != parity) { // fit to parity, pick ceil
             width--;
         }
 
@@ -122,15 +125,14 @@ public:
             for (int j = 0; j < width; j++) {
                 double dis_x, dis_y;
 
-                dis_x = std::fabs(j - (width-1)/2.0);
+                dis_x = std::fabs(j - (width - 1) / 2.0);
                 dis_y = std::fabs(height - i);
 
                 double dis = std::sqrt(dis_x * dis_x + dis_y * dis_y);
 
-                if (dis < radius + 0.2 + eps && dis_x / dis_y
-                                                < std::tan(angle / 2 * PI / 180) + eps) {
+                if (dis < radius + 0.2 + eps && dis_x / dis_y < std::tan(angle / 2 * PI / 180) + eps) {
                     is_in_range[i * width + j] = true;
-                    dx[count] = j - width/2;
+                    dx[count] = j - width / 2;
                     dy[count] = i - height;
                     count++;
                 } else {
@@ -139,23 +141,24 @@ public:
             }
         }
 
-        x1 = -width / 2; y1 = -height;
-        x2 = (width-1) / 2; y2 = -1;
+        x1 = -width / 2;
+        y1 = -height;
+        x2 = (width - 1) / 2;
+        y2 = -1;
     }
 };
-
 
 // circle range
 // stored as a rectangle with circular mask
 class CircleRange : public Range {
 public:
-    CircleRange (float radius, float inner_radius, int parity) {
+    CircleRange(float radius, float inner_radius, int parity) {
         const double eps = 1e-8;
 
-        width  = (2 * int(radius + eps) + parity);
+        width = (2 * int(radius + eps) + parity);
         int center = (int)(radius);
 
-        if (width % 2 != parity) {  // fit to parity, pick ceil
+        if (width % 2 != parity) { // fit to parity, pick ceil
             width++;
         }
         height = width;
@@ -172,15 +175,12 @@ public:
                 double dis_y = std::fabs(i - center + delta);
                 double dis = std::sqrt(dis_x * dis_x + dis_y * dis_y);
 
-                if (dis < radius + eps) {
-                    if (dis > inner_radius - eps) { // if inc_center is false, exclude the center
-                        is_in_range[i * width + j] = true;
-                        dx[count] = j - center;
-                        dy[count] = i - center;
-                        count++;
-                    }
-                } else {
-                    is_in_range[i * width + j] = false;
+                const bool in_range = dis < radius + eps && dis > inner_radius - eps;
+                is_in_range[i * width + j] = in_range;
+                if (in_range) {
+                    dx[count] = j - center;
+                    dy[count] = i - center;
+                    count++;
                 }
             }
         }

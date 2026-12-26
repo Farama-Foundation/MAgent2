@@ -1,0 +1,16 @@
+# Keep the simulation's existing random sequences and numeric conventions
+# for coordinates, actions and rewards. The legacy policies use rand/random
+# for action selection, where predictability is intentional.
+Checks: >
+  -*,
+  clang-analyzer-*,
+  -clang-analyzer-security.insecureAPI.rand,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -bugprone-random-generator-seed,
+  performance-*,
+  -performance-enum-size,
+  -performance-type-promotion-in-math-fn
+WarningsAsErrors: '*'
+HeaderFilterRegex: '(^|/)src/'

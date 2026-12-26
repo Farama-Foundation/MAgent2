@@ -51,6 +51,10 @@ For turn-by-turn actions, use `pettingzoo.make("aec", "magent2/battle-v4")`.
 See [Basic Usage](docs/introduction/basic_usage.md) for both interaction loops
 and the full list of environment IDs.
 
+## Development
+
+See the [developer guide](DEV_GUIDE.md) to check C++ changes and run the native tests.
+
 ## Citation
 ```
 @inproceedings{zheng2018magent,

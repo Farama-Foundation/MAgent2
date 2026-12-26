@@ -16,7 +16,7 @@ namespace gridworld {
 
 class AgentType {
 public:
-    AgentType(int n, std::string name, const char **keys, float *values, bool turn_mode);
+    AgentType(int n, const std::string &name, const char **keys, float *values, bool turn_mode);
 
     // user defined setting
     int width, length;
@@ -33,7 +33,7 @@ public:
     Reward step_reward, kill_reward, dead_penalty, attack_penalty;
 
     int view_x_offset, view_y_offset;
-    int att_x_offset,  att_y_offset;
+    int att_x_offset, att_y_offset;
     int turn_x_offset, turn_y_offset;
 
     /** special for demo **/
@@ -48,8 +48,7 @@ public:
     std::vector<int> action_space;
 };
 
-
-} // namespace magent
 } // namespace gridworld
+} // namespace magent
 
 #endif //MAGENT_GRIDWORLD_AGENTTYPE_H

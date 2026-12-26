@@ -13,7 +13,7 @@
 #endif
 
 #ifdef _MSC_VER
-#define DLL_EXPORT  __declspec( dllexport )
+#define DLL_EXPORT __declspec(dllexport)
 #else
 #define DLL_EXPORT
 #endif
@@ -21,17 +21,18 @@
 using magent::utility::NDPointer;
 
 DLL_EXPORT void runaway_infer_action(float *obs_buf, float *feature_buf, int n, int height, int width, int n_channel,
-                          int attack_base, int *act_buf, int away_channel, int move_back) {
-    int wall  = 0;
-    int food  = 1;
+                                     int attack_base, int *act_buf, int away_channel, int move_back) {
+    int wall = 0;
+    int food = 1;
 
-    #pragma omp parallel for
+#pragma omp parallel for
     for (int i = 0; i < n; i++) {
-        NDPointer<float, 3> obs(obs_buf + i * height*width*n_channel, {{height, width, n_channel}});
+        NDPointer<float, 3> obs(obs_buf + static_cast<size_t>(i) * height * width * n_channel,
+                                {{height, width, n_channel}});
 
         bool found = false;
-        for (int row = height-3; row <= height-1 && !found; row++) {
-            for (int col = width/2 - 1; col <= width/2 + 1 && !found; col++) {
+        for (int row = height - 3; row <= height - 1 && !found; row++) {
+            for (int col = width / 2 - 1; col <= width / 2 + 1 && !found; col++) {
                 if (obs.at(row, col, away_channel) > 0.5) {
                     found = true;
                 }
@@ -45,19 +46,20 @@ DLL_EXPORT void runaway_infer_action(float *obs_buf, float *feature_buf, int n, 
     }
 }
 
-DLL_EXPORT  void rush_prey_infer_action(float *obs_buf, float *feature_buf, int n, int height, int width, int n_channel,
-                            int *act_buf, int attack_channel, int attack_base,
-                            int *view2attack_buf, float threshold) {
+DLL_EXPORT void rush_prey_infer_action(float *obs_buf, float *feature_buf, int n, int height, int width, int n_channel,
+                                       int *act_buf, int attack_channel, int attack_base, int *view2attack_buf,
+                                       float threshold) {
     NDPointer<int, 2> view2attack(view2attack_buf, {{height, width}});
 
     int enemy = attack_channel;
-    int wall  = 0;
-    int food  = 1;
+    int wall = 0;
+    int food = 1;
 
-    #pragma omp parallel for
+#pragma omp parallel for
     for (int i = 0; i < n; i++) {
         if (feature_buf[i] < threshold) {
-            NDPointer<float, 3> obs(obs_buf + i * height*width*n_channel, {{height, width, n_channel}});
+            NDPointer<float, 3> obs(obs_buf + static_cast<size_t>(i) * height * width * n_channel,
+                                    {{height, width, n_channel}});
 
             int action = -1;
             bool found = false;
@@ -79,7 +81,7 @@ DLL_EXPORT  void rush_prey_infer_action(float *obs_buf, float *feature_buf, int 
             }
 
             if (action == -1) {
-                if (found && (int)(obs.at(height-1, width/2, wall) + 0.5) != 1)
+                if (found && std::lround(obs.at(height - 1, width / 2, wall)) != 1)
                     act_buf[i] = 0;
                 else
                     act_buf[i] = (int)(random() % (attack_base));
@@ -91,7 +93,7 @@ DLL_EXPORT  void rush_prey_infer_action(float *obs_buf, float *feature_buf, int 
     }
 }
 
-DLL_EXPORT  int get_action(const std::pair<int, int> &disp, bool stride) {
+DLL_EXPORT int get_action(const std::pair<int, int> &disp, bool stride) {
     int action = -1;
     if (disp.first < 0) {
         if (disp.second < 0) {
@@ -121,13 +123,14 @@ DLL_EXPORT  int get_action(const std::pair<int, int> &disp, bool stride) {
     return action;
 }
 
-DLL_EXPORT  void gather_infer_action(float *obs_buf, float *hp_buf, int n, int height, int width, int n_channel,
-                         int *act_buf, int attack_base, int *view2attack_buf) {
+DLL_EXPORT void gather_infer_action(float *obs_buf, float *hp_buf, int n, int height, int width, int n_channel,
+                                    int *act_buf, int attack_base, int *view2attack_buf) {
     NDPointer<int, 2> view2attack(view2attack_buf, {{height, width}});
 
-    #pragma omp parallel for
+#pragma omp parallel for
     for (int i = 0; i < n; i++) {
-        NDPointer<float, 3> obs(obs_buf + i * height*width*n_channel, {{height, width, n_channel}});
+        NDPointer<float, 3> obs(obs_buf + static_cast<size_t>(i) * height * width * n_channel,
+                                {{height, width, n_channel}});
         int action = -1;
 
         if (action == -1) {
@@ -141,7 +144,7 @@ DLL_EXPORT  void gather_infer_action(float *obs_buf, float *hp_buf, int n, int h
                         if (view2attack.at(row, col) != -1) {
                             att_vector.push_back(view2attack.at(row, col) + attack_base);
                         } else {
-                            int d_row = row - height/2, d_col = col - width/2;
+                            int d_row = row - height / 2, d_col = col - width / 2;
                             if (d_row == d_col && abs(d_col) == 1) {
                                 if (rand() & 1)
                                     d_row = 0;
@@ -174,8 +177,8 @@ DLL_EXPORT  void gather_infer_action(float *obs_buf, float *hp_buf, int n, int h
             for (int row = 0; row < height; row++)
                 for (int col = 0; col < width; col++) {
                     if (obs.at(row, col, 6) > 0.0) {
-                        vector.push_back(std::make_pair(obs.at(row, col, 6),
-                                                        std::make_pair(row - mypos.first, col - mypos.second)));
+                        vector.push_back(
+                            std::make_pair(obs.at(row, col, 6), std::make_pair(row - mypos.first, col - mypos.second)));
                     }
                 }
             std::sort(vector.rbegin(), vector.rend());

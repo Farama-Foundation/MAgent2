@@ -5,6 +5,7 @@
 
 #include <ios>
 #include <fstream>
+#include <sstream>
 #include <string>
 
 #include "RenderGenerator.h"
@@ -28,24 +29,20 @@ void RenderGenerator::set_attack_event(std::vector<RenderAttackEvent> &attack_ev
     this->attack_events = attack_events;
 }
 
-std::vector<RenderAttackEvent> &RenderGenerator::get_attack_event() {
-    return this->attack_events;
-}
+std::vector<RenderAttackEvent> &RenderGenerator::get_attack_event() { return this->attack_events; }
 
 void RenderGenerator::set_render(const char *key, const char *value) {
     if (strequ(key, "save_dir"))
         save_dir = std::string(value);
-    else if (strequ(key, "frame_per_file"))
-        sscanf(value, "%d", &frame_per_file);
+    else if (strequ(key, "frame_per_file")) {
+        int count;
+        if (std::istringstream(value) >> count)
+            frame_per_file = count;
+    }
 }
 
-template <typename T>
-void print_json(std::ofstream &os, const char *key, T value, bool last=false) {
-    os << "\"" << key << "\": " << value;
-    if (last)
-        os << std::endl;
-    else
-        os << "," << std::endl;
+template <typename T> void print_json(std::ofstream &os, const char *key, const T &value, bool last = false) {
+    os << "\"" << key << "\": " << value << (last ? "\n" : ",\n");
 }
 
 std::string rgba_string(int r, int g, int b, float alpha) {
@@ -65,7 +62,7 @@ void RenderGenerator::gen_config(std::vector<Group> &group, int w, int h) {
         {64, 64, 64},
     };
 
-    f_config << "{" << std::endl;
+    f_config << "{\n";
     print_json(f_config, "width", w);
     print_json(f_config, "height", h);
     print_json(f_config, "static-file", "\"static.map\"");
@@ -76,10 +73,10 @@ void RenderGenerator::gen_config(std::vector<Group> &group, int w, int h) {
     print_json(f_config, "minimap-height", 250);
 
     // groups
-    f_config << "\"group\" : [" << std::endl;
+    f_config << "\"group\" : [\n";
     for (int i = 0; i < group.size(); i++) {
         AgentType &type = group[i].get_type();
-        f_config << "{" << std::endl;
+        f_config << "{\n";
 
         print_json(f_config, "height", type.length);
         print_json(f_config, "width", type.width);
@@ -95,15 +92,10 @@ void RenderGenerator::gen_config(std::vector<Group> &group, int w, int h) {
         print_json(f_config, "attack-style", rgba_string(colors[i][0], colors[i][1], colors[i][2], 0.1));
         print_json(f_config, "broadcast-radius", 1, true);
 
-        if (i == group.size() - 1)
-            f_config << "}" << std::endl;
-        else
-            f_config << "}," << std::endl;
+        f_config << (i == group.size() - 1 ? "}\n" : "},\n");
     }
-    f_config << "]" << std::endl;
-    f_config << "}" << std::endl;
+    f_config << "]\n}\n";
 }
-
 
 void RenderGenerator::render_a_frame(std::vector<Group> &groups, const Map &map) {
     if (save_dir == "") {
@@ -114,24 +106,24 @@ void RenderGenerator::render_a_frame(std::vector<Group> &groups, const Map &map)
     std::ofstream fout(filename.c_str(), frame_ct == 0 ? std::ios::out : std::ios::app);
 
     // walls
-    if (frame_ct ==0) {
+    if (frame_ct == 0) {
         std::vector<Position> walls;
         map.get_wall(walls);
 
         // walls
-        fout << "W" << " " << walls.size() << std::endl;
+        fout << "W" << " " << walls.size() << '\n';
         for (int i = 0; i < walls.size(); i++) {
-            fout << walls[i].x << " " << walls[i].y << std::endl;
+            fout << walls[i].x << " " << walls[i].y << '\n';
         }
     }
 
     // count agents
     int num_agents = 0;
-    for (int i  = 0; i < groups.size(); i++) {
+    for (int i = 0; i < groups.size(); i++) {
         num_agents += groups[i].get_agents().size();
         bool can_absorb = groups[i].get_type().can_absorb;
         if (can_absorb) {
-            const std::vector<Agent*> &agents = groups[i].get_agents();
+            const std::vector<Agent *> &agents = groups[i].get_agents();
             for (int j = 0; j < agents.size(); j++) {
                 if (!agents[j]->is_absorbed()) {
                     num_agents--;
@@ -142,14 +134,14 @@ void RenderGenerator::render_a_frame(std::vector<Group> &groups, const Map &map)
     int num_attacks = (int)attack_events.size();
 
     // frame info
-    fout << "F" << " " << num_agents << " " << num_attacks << " " << 0 << std::endl;
+    fout << "F" << " " << num_agents << " " << num_attacks << " " << 0 << '\n';
 
     // agent
     const int dir2angle[] = {0, 90, 180, 270};
-    for (int i  = 0; i < groups.size(); i++) {
-        const std::vector<Agent*> &agents = groups[i].get_agents();
+    for (int i = 0; i < groups.size(); i++) {
+        const std::vector<Agent *> &agents = groups[i].get_agents();
 
-        bool can_absorb = agents[0]->get_type().can_absorb;
+        bool can_absorb = groups[i].get_type().can_absorb;
         // when type.can_absorb is true, do not render it if it is not absorbed
 
         for (int j = 0; j < agents.size(); j++) {
@@ -164,7 +156,7 @@ void RenderGenerator::render_a_frame(std::vector<Group> &groups, const Map &map)
             hp = std::min(hp, 100);
             int dir = dir2angle[(int)agent.get_dir()];
 
-            fout << id << " " <<  hp << " " << dir << " " << pos.x << " " << pos.y << " " << i << std::endl;
+            fout << id << " " << hp << " " << dir << " " << pos.x << " " << pos.y << " " << i << '\n';
         }
     }
 
@@ -172,10 +164,10 @@ void RenderGenerator::render_a_frame(std::vector<Group> &groups, const Map &map)
     for (int i = 0; i < attack_events.size(); i++) {
         int op = 0;
         int id = attack_events[i].id;
-        int x  = attack_events[i].x;
-        int y  = attack_events[i].y;
+        int x = attack_events[i].x;
+        int y = attack_events[i].y;
 
-        fout << op << " " << id << " " << x << " " << y << std::endl;
+        fout << op << " " << id << " " << x << " " << y << '\n';
     }
 
     if (frame_ct++ > frame_per_file) {

@@ -12,16 +12,23 @@
 namespace magent {
 namespace gridworld {
 
-typedef enum {EAST, SOUTH, WEST, NORTH, DIR_NUM} Direction;
+typedef enum { EAST, SOUTH, WEST, NORTH, DIR_NUM } Direction;
 
 typedef enum {
-    OP_AND, OP_OR, OP_NOT,
+    OP_AND,
+    OP_OR,
+    OP_NOT,
     /***** split *****/
-    OP_KILL, OP_AT, OP_IN, OP_COLLIDE, OP_ATTACK, OP_DIE,
-    OP_IN_A_LINE, OP_ALIGN,
+    OP_KILL,
+    OP_AT,
+    OP_IN,
+    OP_COLLIDE,
+    OP_ATTACK,
+    OP_DIE,
+    OP_IN_A_LINE,
+    OP_ALIGN,
     OP_NULL,
 } EventOp;
-
 
 struct Position {
     int x, y;
@@ -29,7 +36,7 @@ struct Position {
 typedef long long PositionInteger;
 
 typedef float Reward;
-typedef int   Action;
+typedef int Action;
 
 // some forward declaration
 class Agent;
@@ -47,11 +54,10 @@ class EventNode;
 
 using ::magent::environment::Environment;
 using ::magent::environment::GroupHandle;
-using ::magent::utility::strequ;
 using ::magent::utility::NDPointer;
+using ::magent::utility::strequ;
 
 } // namespace gridworld
 } // namespace magent
-
 
 #endif //MAGNET_GRIDWORLD_GRIDDEF_H
