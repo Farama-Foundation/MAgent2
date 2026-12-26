@@ -1,4 +1,4 @@
-name: C++ lint
+name: Native lint
 
 on:
   pull_request:
