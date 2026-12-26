@@ -1,0 +1,36 @@
+# MAgent2
+
+> MAgent2 is a library for large-scale multi-agent reinforcement learning in gridworlds, with hundreds of agents per environment. Its environments use the PettingZoo API. It is the maintained successor of the MAgent environments that were previously part of PettingZoo.
+
+Key points for using MAgent2:
+
+- Install with `pip install magent2`.
+- Run `import magent2` to register the environments and `import pettingzoo` to access the registry.
+- Create an AEC environment with `env = pettingzoo.make("aec", "magent2/battle-v5", map_size=16)` or a Parallel environment with `env = pettingzoo.make("parallel", "magent2/battle-v5", map_size=16)`.
+- The environment IDs are `magent2/adversarial_pursuit-v5`, `magent2/battle-v5`, `magent2/battlefield-v6`, `magent2/combined_arms-v7`, `magent2/gather-v6` and `magent2/tiger_deer-v5`.
+- The AEC loop is `env.reset()` then `for agent in env.agent_iter(): observation, reward, termination, truncation, info = env.last(); env.step(action)`, with `action = None` for agents that are terminated or truncated.
+
+Every page is also available as markdown by replacing the trailing `/` of its URL with `.md` (e.g., https://magent2.farama.org/introduction/basic_usage.md), as linked below. These URLs are for the latest release; the docs for the main branch and older releases are at `https://magent2.farama.org/main/` and `https://magent2.farama.org/v<version>/`.
+
+## Introduction
+
+- [Basic Usage](https://magent2.farama.org/introduction/basic_usage.md): Creating environments, the agent interaction loop and creating new environments
+- [Key Concepts](https://magent2.farama.org/introduction/key_concepts.md): Observation views, feature vectors, minimap mode, the action space, the global state and termination
+
+## API
+
+- [Config](https://magent2.farama.org/API/config.md): `magent2.gridworld.Config`, defining agent types, groups and reward rules for a gridworld game
+- [GridWorld](https://magent2.farama.org/API/gridworld.md): `magent2.gridworld.GridWorld`, the main class for implementing gridworld environments
+
+## Environments
+
+- [Adversarial Pursuit](https://magent2.farama.org/environments/adversarial_pursuit.md): Slow, large predators must cooperate to tag faster prey around obstacles
+- [Battle](https://magent2.farama.org/environments/battle.md): Large-scale battle between two teams; agents are rewarded individually and regain HP over time
+- [Battlefield](https://magent2.farama.org/environments/battlefield.md): A smaller battle in a larger map with obstacles
+- [Combined Arms](https://magent2.farama.org/environments/combined_arms.md): Battle between teams of ranged and melee units
+- [Gather](https://magent2.farama.org/environments/gather.md): Agents compete for limited food and may attack each other for it
+- [Tiger Deer](https://magent2.farama.org/environments/tiger_deer.md): Tigers must attack deer in pairs to eat them, while deer try to escape
+
+## Optional
+
+- [Source code](https://github.com/Farama-Foundation/MAgent2)
