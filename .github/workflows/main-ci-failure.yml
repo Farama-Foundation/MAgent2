@@ -5,7 +5,7 @@ on:
     # Keep this list in sync with the names of CI workflows triggered by pushes.
     workflows:
       - "Deploy Docs"
-      - "C++ lint"
+      - "Native lint"
       - "Pre-commit checks"
       - "Build, test and publish Python package"
     branches: [main]
@@ -31,7 +31,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CONTACTS: virgilt mwydmuch Trenza1ore
-          WATCHED: '["Deploy Docs","C++ lint","Pre-commit checks","Build, test and publish Python package"]'
+          WATCHED: '["Deploy Docs","Native lint","Pre-commit checks","Build, test and publish Python package"]'
         run: |
           import json
           import os
