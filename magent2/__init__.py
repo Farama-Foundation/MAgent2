@@ -23,12 +23,12 @@ except Exception:  # nosec
 
 # Keep the implementations lazy until pettingzoo.make() loads an entry point.
 for _name, _version in (
-    ("adversarial_pursuit", 4),
-    ("battle", 4),
-    ("battlefield", 5),
-    ("combined_arms", 6),
-    ("gather", 5),
-    ("tiger_deer", 4),
+    ("adversarial_pursuit", 5),
+    ("battle", 5),
+    ("battlefield", 6),
+    ("combined_arms", 7),
+    ("gather", 6),
+    ("tiger_deer", 5),
 ):
     _env_id = f"magent2/{_name}-v{_version}"
     _module = f"magent2.environments.{_name}.{_name}"

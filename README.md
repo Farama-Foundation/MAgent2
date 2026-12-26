@@ -39,7 +39,7 @@ This example runs a short Battle episode using the Parallel API.
 import magent2
 import pettingzoo
 
-env = pettingzoo.make("parallel", "magent2/battle-v4", map_size=16, max_cycles=20)
+env = pettingzoo.make("parallel", "magent2/battle-v5", map_size=16, max_cycles=20)
 observations, infos = env.reset(seed=42)
 while env.agents:
     actions = {agent: env.action_space(agent).sample() for agent in env.agents}
@@ -47,7 +47,7 @@ while env.agents:
 env.close()
 ```
 
-For turn-by-turn actions, use `pettingzoo.make("aec", "magent2/battle-v4")`.
+For turn-by-turn actions, use `pettingzoo.make("aec", "magent2/battle-v5")`.
 See [Basic Usage](docs/introduction/basic_usage.md) for both interaction loops
 and the full list of environment IDs.
 

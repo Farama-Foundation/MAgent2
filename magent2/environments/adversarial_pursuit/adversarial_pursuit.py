@@ -7,7 +7,7 @@
 :name: adversarial_pursuit
 ```
 
-| Environment ID     | `magent2/adversarial_pursuit-v4` |
+| Environment ID     | `magent2/adversarial_pursuit-v5` |
 |--------------------|--------------------------------------------------------|
 | Actions            | Discrete                                               |
 | Parallel API       | Yes                                                    |
@@ -31,8 +31,8 @@ they can be tagged continually.
 import magent2
 import pettingzoo
 
-env = pettingzoo.make("aec", "magent2/adversarial_pursuit-v4")
-parallel_env = pettingzoo.make("parallel", "magent2/adversarial_pursuit-v4")
+env = pettingzoo.make("aec", "magent2/adversarial_pursuit-v5")
+parallel_env = pettingzoo.make("parallel", "magent2/adversarial_pursuit-v5")
 ```
 
 ### Arguments
@@ -40,7 +40,7 @@ parallel_env = pettingzoo.make("parallel", "magent2/adversarial_pursuit-v4")
 ```python
 env = pettingzoo.make(
     "aec",
-    "magent2/adversarial_pursuit-v4",
+    "magent2/adversarial_pursuit-v5",
     map_size=45,
     minimap_mode=False,
     tag_penalty=-0.2,
@@ -115,6 +115,8 @@ last_reward(extra_features=True)| 1
 
 ### Version History
 
+* v5 – Each team receives its own actions on the first step after `reset()`.
+  See the [reproducibility notes](../introduction/basic_usage.md#reproducibility).
 * v0: Initial MAgent2 release (0.3.0)
 
 """
@@ -202,7 +204,7 @@ def get_config(map_size, minimap_mode, seed, tag_penalty):
 class _parallel_env(magent_parallel_env, EzPickle):
     metadata = {
         "render_modes": ["human", "rgb_array"],
-        "name": "adversarial_pursuit_v4",
+        "name": "adversarial_pursuit_v5",
         "render_fps": 5,
     }
 
