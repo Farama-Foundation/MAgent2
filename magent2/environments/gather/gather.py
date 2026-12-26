@@ -105,10 +105,10 @@ The observation space is a 200x200 map. It contains the following channels, whic
 feature | number of channels
 --- | ---
 obstacle map| 1
-omnivore_presence| 1
-omnivore_hp| 1
 food_presence| 1
 food_hp| 1
+omnivore_presence| 1
+omnivore_hp| 1
 one_hot_action(extra_features=True)|  33 (max action space)
 last_reward(extra_features=True)| 1
 
