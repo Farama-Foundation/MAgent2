@@ -72,13 +72,15 @@ jobs:
         test -f "$asan"
         LD_PRELOAD="$asan" "$GITHUB_WORKSPACE/.venv/bin/python" -m pytest -v -s "$GITHUB_WORKSPACE/tests"
 
+  # Keep Linux and macOS in separate matrices so each test job waits only
+  # for its own platform's wheels. Both platforms share the same steps.
   build-wheels:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ ubuntu-latest, ubuntu-24.04-arm, macos-latest ]
+        os: [ ubuntu-latest, ubuntu-24.04-arm ]
         # Keep the full Python matrix on non-PR runs.
-        python: ${{ fromJSON(github.event_name == 'pull_request' && '[311,314]' || '[311,312,313,314]') }}
+        python: &wheel_pythons ${{ fromJSON(github.event_name == 'pull_request' && '[311,314]' || '[311,312,313,314]') }}
         include:
         - os: ubuntu-latest
           platform-name: Linux x64
@@ -88,12 +90,8 @@ jobs:
           platform-name: Linux ARM64
           wheel-platform: manylinux_aarch64
           artifact-platform: linux
-        - os: macos-latest
-          platform-name: macOS ARM64
-          wheel-platform: macosx_arm64
-          artifact-platform: macos
 
-    steps:
+    steps: &build_wheel_steps
     - uses: actions/checkout@v7
     - name: Build ${{ matrix.platform-name }} wheels
       uses: pypa/cibuildwheel@v4.4.0
@@ -114,9 +112,9 @@ jobs:
     - build-wheels
     strategy:
       matrix:
-        os: [ ubuntu-latest, ubuntu-24.04-arm, macos-latest ]
+        os: [ ubuntu-latest, ubuntu-24.04-arm ]
         # Keep the full Python matrix on non-PR runs.
-        python-version: ${{ fromJSON(github.event_name == 'pull_request' && '["3.11","3.14"]' || '["3.11","3.12","3.13","3.14"]') }}
+        python-version: &test_pythons ${{ fromJSON(github.event_name == 'pull_request' && '["3.11","3.14"]' || '["3.11","3.12","3.13","3.14"]') }}
         include:
         - os: ubuntu-latest
           architecture: x64
@@ -126,12 +124,8 @@ jobs:
           architecture: arm64
           platform-name: Linux ARM64
           artifact-pattern: dist-linux-cp*-manylinux_aarch64
-        - os: macos-latest
-          architecture: arm64
-          platform-name: macOS ARM64
-          artifact-pattern: dist-macos-cp*-macosx_arm64
 
-    steps:
+    steps: &test_wheel_steps
     - uses: actions/checkout@v7
     - name: Set up Python
       uses: actions/setup-python@v7
@@ -157,6 +151,38 @@ jobs:
 
     - name: Run tests
       run: python -m pytest tests
+
+  build-wheels-macos:
+    name: build-wheels (${{ matrix.os }}, ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ macos-latest ]
+        python: *wheel_pythons
+        include:
+        - os: macos-latest
+          platform-name: macOS ARM64
+          wheel-platform: macosx_arm64
+          artifact-platform: macos
+
+    steps: *build_wheel_steps
+
+  test-macos:
+    name: test (${{ matrix.os }}, ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    needs:
+    - build-wheels-macos
+    strategy:
+      matrix:
+        os: [ macos-latest ]
+        python-version: *test_pythons
+        include:
+        - os: macos-latest
+          architecture: arm64
+          platform-name: macOS ARM64
+          artifact-pattern: dist-macos-cp*-macosx_arm64
+
+    steps: *test_wheel_steps
 
   build-src:
     runs-on: ubuntu-latest
@@ -256,9 +282,11 @@ jobs:
     runs-on: ubuntu-latest
     needs:
     - build-wheels
+    - build-wheels-macos
     - build-wheels-ms
     - build-src
     - test
+    - test-macos
     - test-ms
     environment:
       name: pypi
