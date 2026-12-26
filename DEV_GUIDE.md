@@ -1,10 +1,21 @@
 # Checking C++ changes
 
-Pull requests and pushes to `main` run two checks. `clang-format` checks the
+Pull requests and pushes to `main` run two lint checks. `clang-format` checks the
 layout of tracked C++ sources and headers. `clang-tidy` runs the Clang static
 analyzer and checks for common bugs and performance issues. It reads the
 compiler flags from CMake and checks headers through the sources that include
 them. Warnings fail the check.
+
+The [Linux Clang job](.github/workflows/build-test-publish.yml) also runs the
+native tests and the full Python suite with AddressSanitizer and
+UndefinedBehaviorSanitizer. It builds both targets in Debug mode and stages
+a copy of the Python package under `build/clang-sanitizers`. Run Python from
+that directory so it imports the instrumented library. The job preloads
+Clang's ASan runtime because Python loads the library through `ctypes`.
+Only the Python step uses [LeakSanitizer suppressions](.github/lsan.supp)
+for allocations retained by pygame-ce and its bundled SDL and HarfBuzz
+libraries. The native tests run without suppressions. The wheel and release
+jobs use their usual compiler settings and artifacts.
 
 ## Run the checks locally
 

@@ -108,8 +108,10 @@ private:
     std::vector<AttackAction> attack_buffer;
     // split the events to small regions and boundary for parallel
     int NUM_SEP_BUFFER;
-    std::vector<MoveAction> *move_buffers, move_buffer_bound;
-    std::vector<TurnAction> *turn_buffers, turn_buffer_bound;
+    std::vector<std::vector<MoveAction>> move_buffers;
+    std::vector<std::vector<TurnAction>> turn_buffers;
+    std::vector<MoveAction> move_buffer_bound;
+    std::vector<TurnAction> turn_buffer_bound;
 
     // render
     RenderGenerator render_generator;

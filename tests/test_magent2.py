@@ -66,3 +66,24 @@ def test_make_environments(environment_id, api, env_type):
             assert all(truncations.values())
     finally:
         env.close()
+
+
+def test_first_step_actions_after_reset():
+    """Each team should receive its own actions immediately after each reset."""
+    env = pettingzoo.make(
+        "parallel", "magent2/battle-v4", map_size=20, extra_features=True
+    )
+    try:
+        for seed in (1, 2):
+            env.reset(seed=seed)
+            actions = {
+                agent: 1 if agent.startswith("red_") else 2 for agent in env.agents
+            }
+            observations, *_ = env.step(actions)
+            for agent, action in actions.items():
+                # Battle appends the one-hot action followed by the last reward.
+                n = env.action_space(agent).n
+                recorded = observations[agent][0, 0, -n - 1 : -1]
+                assert recorded[action] == 1
+    finally:
+        env.close()

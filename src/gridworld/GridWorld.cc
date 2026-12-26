@@ -62,27 +62,21 @@ GridWorld::~GridWorld() {
         delete[] counter_x;
     if (counter_y != nullptr)
         delete[] counter_y;
-
-    if (large_map_mode) {
-        delete[] move_buffers;
-        delete[] turn_buffers;
-    }
 }
 
 void GridWorld::reset() {
     id_counter = 0;
 
-    if (width * height > 99 * 99) {
-        large_map_mode = true;
-        if (width * height > 1000 * 1000) {
-            NUM_SEP_BUFFER = 16;
-        } else {
-            NUM_SEP_BUFFER = 8;
-        }
-        move_buffers = new std::vector<MoveAction>[NUM_SEP_BUFFER];
-        turn_buffers = new std::vector<TurnAction>[NUM_SEP_BUFFER];
-    } else
-        NUM_SEP_BUFFER = 1;
+    large_map_mode = width * height > 99 * 99;
+    NUM_SEP_BUFFER = 1;
+    if (large_map_mode) {
+        NUM_SEP_BUFFER = width * height > 1000 * 1000 ? 16 : 8;
+    }
+    move_buffers.assign(large_map_mode ? NUM_SEP_BUFFER : 0, {});
+    turn_buffers.assign(large_map_mode ? NUM_SEP_BUFFER : 0, {});
+    move_buffer_bound.clear();
+    turn_buffer_bound.clear();
+    attack_buffer.clear();
 
     // reset map
     map.reset(width, height, food_mode);
@@ -165,6 +159,7 @@ void GridWorld::new_group(const char *agent_name, GroupHandle *group) {
 
 void add_or_error(int ret, int x, int y, int &id_counter, Group &g, Agent *agent) {
     if (ret != 0) {
+        delete agent;
         LOG(WARNING) << "invalid position in add_agents (" << x << ", " << y << "), already occupied, ignored.\n";
     } else {
         id_counter++;
@@ -691,7 +686,6 @@ void GridWorld::get_reward(GroupHandle group, float *buffer) {
 void GridWorld::get_info(GroupHandle group, const char *name, void *void_buffer) {
     // for more information from the engine, add items here
 
-    std::vector<Agent *> &agents = groups[group].get_agents();
     int *int_buffer = (int *)void_buffer;
     float *float_buffer = (float *)void_buffer;
     bool *bool_buffer = (bool *)void_buffer;
@@ -699,12 +693,14 @@ void GridWorld::get_info(GroupHandle group, const char *name, void *void_buffer)
     if (strequ(name, "num")) { // int
         int_buffer[0] = groups[group].get_num();
     } else if (strequ(name, "id")) { // int
+        const auto &agents = groups[group].get_agents();
         size_t agent_size = agents.size();
 #pragma omp parallel for
         for (int i = 0; i < agent_size; i++) {
             int_buffer[i] = agents[i]->get_id();
         }
     } else if (strequ(name, "pos")) { // int
+        const auto &agents = groups[group].get_agents();
         size_t agent_size = agents.size();
 #pragma omp parallel for
         for (size_t i = 0; i < agent_size; i++) {
@@ -712,6 +708,7 @@ void GridWorld::get_info(GroupHandle group, const char *name, void *void_buffer)
             int_buffer[2 * i + 1] = agents[i]->get_pos().y;
         }
     } else if (strequ(name, "alive")) { // bool
+        const auto &agents = groups[group].get_agents();
         size_t agent_size = agents.size();
 #pragma omp parallel for
         for (int i = 0; i < agent_size; i++) {
@@ -745,6 +742,7 @@ void GridWorld::get_info(GroupHandle group, const char *name, void *void_buffer)
             }
         }
     } else if (strequ(name, "mean_info")) {
+        const auto &agents = groups[group].get_agents();
         size_t agent_size = agents.size();
         int n_action = (int)groups[group].get_type().action_space.size();
         std::vector<int> action_counter(n_action);
