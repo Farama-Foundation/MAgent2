@@ -1,0 +1,4 @@
+# Allocations retained at Python shutdown by pygame-ce and its bundled libraries.
+leak:pygame/constants.cpython-
+leak:pygame_ce.libs/libSDL2-
+leak:pygame_ce.libs/libharfbuzz-

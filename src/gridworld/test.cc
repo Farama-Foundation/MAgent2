@@ -230,6 +230,27 @@ void test_walls_without_groups() {
     assert(walls[0] == 4 * (size - 1));
 }
 
+void test_agent_placement_after_reset() {
+    magent::gridworld::GridWorld world;
+    int size = 100;
+    world.set_config("map_width", &size);
+    world.set_config("map_height", &size);
+    world.register_agent_type("agent", 0, nullptr, nullptr);
+    int group;
+    world.new_group("agent", &group);
+
+    // Repeat on a large map so LeakSanitizer checks both buffer and agent lifetimes.
+    for (int episode = 0; episode < 2; ++episode) {
+        world.reset();
+        int x = 5, y = 5, dir = 0;
+        world.add_agents(group, 1, "custom", &x, &y, &dir);
+        world.add_agents(group, 1, "custom", &x, &y, &dir);
+        int count = 0;
+        world.get_info(group, "num", &count);
+        assert(count == 1);
+    }
+}
+
 void test_mean_info() {
     magent::gridworld::GridWorld world;
     int size = 8;
@@ -261,6 +282,7 @@ int main() try {
     test_circle_inner_radius();
     test_wall_bounds();
     test_walls_without_groups();
+    test_agent_placement_after_reset();
     test_mean_info();
 
     return 0;

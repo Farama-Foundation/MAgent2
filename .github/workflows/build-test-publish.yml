@@ -65,6 +65,7 @@ jobs:
         SDL_VIDEODRIVER: dummy
         SDL_AUDIODRIVER: dummy
         PYTHONMALLOC: malloc
+        LSAN_OPTIONS: suppressions=${{ github.workspace }}/.github/lsan.supp
       run: |
         # ctypes loads libmagent after Python starts, so load Clang's ASan runtime first.
         asan=$(clang++ -print-file-name="libclang_rt.asan-$(uname -m).so")

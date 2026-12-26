@@ -12,7 +12,10 @@ UndefinedBehaviorSanitizer. It builds both targets in Debug mode and stages
 a copy of the Python package under `build/clang-sanitizers`. Run Python from
 that directory so it imports the instrumented library. The job preloads
 Clang's ASan runtime because Python loads the library through `ctypes`.
-The wheel and release jobs use their usual compiler settings and artifacts.
+Only the Python step uses [LeakSanitizer suppressions](.github/lsan.supp)
+for allocations retained by pygame-ce and its bundled SDL and HarfBuzz
+libraries. The native tests run without suppressions. The wheel and release
+jobs use their usual compiler settings and artifacts.
 
 ## Run the checks locally
 

@@ -62,27 +62,21 @@ GridWorld::~GridWorld() {
         delete[] counter_x;
     if (counter_y != nullptr)
         delete[] counter_y;
-
-    if (large_map_mode) {
-        delete[] move_buffers;
-        delete[] turn_buffers;
-    }
 }
 
 void GridWorld::reset() {
     id_counter = 0;
 
-    if (width * height > 99 * 99) {
-        large_map_mode = true;
-        if (width * height > 1000 * 1000) {
-            NUM_SEP_BUFFER = 16;
-        } else {
-            NUM_SEP_BUFFER = 8;
-        }
-        move_buffers = new std::vector<MoveAction>[NUM_SEP_BUFFER];
-        turn_buffers = new std::vector<TurnAction>[NUM_SEP_BUFFER];
-    } else
-        NUM_SEP_BUFFER = 1;
+    large_map_mode = width * height > 99 * 99;
+    NUM_SEP_BUFFER = 1;
+    if (large_map_mode) {
+        NUM_SEP_BUFFER = width * height > 1000 * 1000 ? 16 : 8;
+    }
+    move_buffers.assign(large_map_mode ? NUM_SEP_BUFFER : 0, {});
+    turn_buffers.assign(large_map_mode ? NUM_SEP_BUFFER : 0, {});
+    move_buffer_bound.clear();
+    turn_buffer_bound.clear();
+    attack_buffer.clear();
 
     // reset map
     map.reset(width, height, food_mode);
@@ -165,6 +159,7 @@ void GridWorld::new_group(const char *agent_name, GroupHandle *group) {
 
 void add_or_error(int ret, int x, int y, int &id_counter, Group &g, Agent *agent) {
     if (ret != 0) {
+        delete agent;
         LOG(WARNING) << "invalid position in add_agents (" << x << ", " << y << "), already occupied, ignored.\n";
     } else {
         id_counter++;
