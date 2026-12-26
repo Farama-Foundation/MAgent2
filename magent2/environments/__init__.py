@@ -1,5 +1,1 @@
-from pettingzoo.utils.deprecated_module import deprecated_handler
-
-
-def __getattr__(env_name):
-    return deprecated_handler(env_name, __path__, __name__)
+"""Import magent2 and use pettingzoo.make() to create an environment."""

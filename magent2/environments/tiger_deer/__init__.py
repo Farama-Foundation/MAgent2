@@ -1,1 +1,1 @@
-from .tiger_deer import env, parallel_env, raw_env
+"""Implementation of the Tiger Deer environment."""

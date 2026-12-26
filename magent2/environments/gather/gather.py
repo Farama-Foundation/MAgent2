@@ -29,19 +29,26 @@ scarce. When food is scarce, agents may attack each other to try to monopolize t
 
 ```python
 import magent2
-from pettingzoo import make
+import pettingzoo
 
-env = make("aec", "magent2/gather-v5")
-parallel_env = make("parallel", "magent2/gather-v5")
+env = pettingzoo.make("aec", "magent2/gather-v5")
+parallel_env = pettingzoo.make("parallel", "magent2/gather-v5")
 ```
-
-The module-based `env()` and `parallel_env()` constructors remain available for compatibility.
 
 ### Arguments
 
-``` python
-make("aec", "magent2/gather-v5", minimap_mode=False, step_reward=-0.01, attack_penalty=-0.1,
-dead_penalty=-1, attack_food_reward=0.5, max_cycles=500, extra_features=False)
+```python
+env = pettingzoo.make(
+    "aec",
+    "magent2/gather-v5",
+    minimap_mode=False,
+    step_reward=-0.01,
+    attack_penalty=-0.1,
+    dead_penalty=-1,
+    attack_food_reward=0.5,
+    max_cycles=500,
+    extra_features=False,
+)
 ```
 
 `minimap_mode`: Turns on global minimap observations. These observations include your and your opponents piece densities binned over the 2d grid of the observation space. Also includes your `agent_position`, the absolute position on the map (rescaled from 0 to 1).
@@ -115,10 +122,9 @@ last_reward(extra_features=True)| 1
 
 import numpy as np
 from gymnasium.utils import EzPickle
-from pettingzoo.utils.conversions import parallel_to_aec_wrapper
 
 import magent2
-from magent2.environments.magent_env import magent_parallel_env, make_env
+from magent2.environments.magent_env import aec_factory, magent_parallel_env
 
 
 map_size = 200
@@ -130,7 +136,7 @@ default_reward_args = dict(
 )
 
 
-def parallel_env(
+def _make_parallel(
     max_cycles=max_cycles_default,
     minimap_mode=minimap_mode_default,
     extra_features=False,
@@ -151,19 +157,7 @@ def parallel_env(
     )
 
 
-def raw_env(
-    max_cycles=max_cycles_default,
-    minimap_mode=minimap_mode_default,
-    extra_features=False,
-    seed=None,
-    **reward_args,
-):
-    return parallel_to_aec_wrapper(
-        parallel_env(max_cycles, minimap_mode, extra_features, seed=seed, **reward_args)
-    )
-
-
-env = make_env(raw_env)
+_make_aec = aec_factory(_make_parallel)
 
 
 def get_config(

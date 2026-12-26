@@ -29,19 +29,24 @@ they can be tagged continually.
 
 ```python
 import magent2
-from pettingzoo import make
+import pettingzoo
 
-env = make("aec", "magent2/adversarial_pursuit-v4")
-parallel_env = make("parallel", "magent2/adversarial_pursuit-v4")
+env = pettingzoo.make("aec", "magent2/adversarial_pursuit-v4")
+parallel_env = pettingzoo.make("parallel", "magent2/adversarial_pursuit-v4")
 ```
-
-The module-based `env()` and `parallel_env()` constructors remain available for compatibility.
 
 ### Arguments
 
-``` python
-make("aec", "magent2/adversarial_pursuit-v4", map_size=45, minimap_mode=False, tag_penalty=-0.2,
-max_cycles=500, extra_features=False)
+```python
+env = pettingzoo.make(
+    "aec",
+    "magent2/adversarial_pursuit-v4",
+    map_size=45,
+    minimap_mode=False,
+    tag_penalty=-0.2,
+    max_cycles=500,
+    extra_features=False,
+)
 ```
 
 `map_size`: Sets dimensions of the (square) map. Increasing the size increases the number of agents. Minimum size is 7.
@@ -116,10 +121,9 @@ last_reward(extra_features=True)| 1
 
 import numpy as np
 from gymnasium.utils import EzPickle
-from pettingzoo.utils.conversions import parallel_to_aec_wrapper
 
 import magent2
-from magent2.environments.magent_env import magent_parallel_env, make_env
+from magent2.environments.magent_env import aec_factory, magent_parallel_env
 
 
 default_map_size = 45
@@ -128,7 +132,7 @@ minimap_mode_default = False
 default_reward_args = dict(tag_penalty=-0.2)
 
 
-def parallel_env(
+def _make_parallel(
     map_size=default_map_size,
     max_cycles=max_cycles_default,
     minimap_mode=minimap_mode_default,
@@ -150,22 +154,7 @@ def parallel_env(
     )
 
 
-def raw_env(
-    map_size=default_map_size,
-    max_cycles=max_cycles_default,
-    minimap_mode=minimap_mode_default,
-    extra_features=False,
-    seed=None,
-    **reward_args,
-):
-    return parallel_to_aec_wrapper(
-        parallel_env(
-            map_size, max_cycles, minimap_mode, extra_features, seed=seed, **reward_args
-        )
-    )
-
-
-env = make_env(raw_env)
+_make_aec = aec_factory(_make_parallel)
 
 
 def get_config(map_size, minimap_mode, seed, tag_penalty):

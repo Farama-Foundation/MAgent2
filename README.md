@@ -26,6 +26,31 @@ MAgent2 is a maintained fork of [MAgent](https://github.com/geek-ai/MAgent). Its
 pip install magent2
 ```
 
+## Creating an environment
+
+The example below uses PettingZoo 1.27 or later and MAgent2's new registry
+support. If you're using MAgent2 0.3.5 or earlier, run `pip install .` from
+this checkout first.
+
+Import `magent2` once to register all six environments with PettingZoo.
+This example runs a short Battle episode using the Parallel API.
+
+```python
+import magent2
+import pettingzoo
+
+env = pettingzoo.make("parallel", "magent2/battle-v4", map_size=16, max_cycles=20)
+observations, infos = env.reset(seed=42)
+while env.agents:
+    actions = {agent: env.action_space(agent).sample() for agent in env.agents}
+    observations, rewards, terminations, truncations, infos = env.step(actions)
+env.close()
+```
+
+For turn-by-turn actions, use `pettingzoo.make("aec", "magent2/battle-v4")`.
+See [Basic Usage](docs/introduction/basic_usage.md) for both interaction loops
+and the full list of environment IDs.
+
 ## Citation
 ```
 @inproceedings{zheng2018magent,
