@@ -2,25 +2,31 @@
 [![PyPI Version](https://img.shields.io/pypi/v/magent2)](https://pypi.org/project/magent2)
 
 <p align="center">
+  <a href="https://magent2.farama.org/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/_static/img/magent2-text-transparent-white.png">
       <source media="(prefers-color-scheme: light)" srcset="docs/_static/img/magent2-text-transparent.png">
       <img alt="MAgent2" src="https://raw.githubusercontent.com/Farama-Foundation/MAgent2/main/docs/_static/img/magent2-text-transparent.png" width="500px">
     </picture>
+  </a>
 </p>
 
-MAgent2 is a library for the creation of environments where large numbers of pixel agents in a gridworld interact in battles or other competitive scenarios.
+MAgent2 simulates large groups of agents in grid worlds. Its [PettingZoo](https://pettingzoo.farama.org/) environments include battles and cooperative pursuit tasks.
+
+[Documentation](https://magent2.farama.org/) · [PyPI](https://pypi.org/project/magent2/) · [Issues](https://github.com/Farama-Foundation/MAgent2/issues) · [Farama Discord](https://discord.gg/PfR7a79FpQ)
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Farama-Foundation/MAgent2/main/docs/environments/adversarial_pursuit.gif" width="200">
+  <img src="https://raw.githubusercontent.com/Farama-Foundation/MAgent2/main/docs/environments/adversarial_pursuit.gif" width="200" alt="Agents in the Adversarial Pursuit environment">
 </p>
 
-MAgent2 is a maintained fork of the original [MAgent](https://github.com/geek-ai/MAgent) codebase. It contains some [reference environments](https://github.com/Farama-Foundation/MAgent2/tree/main/magent2/environments) implemented using the [PettingZoo](https://github.com/Farama-Foundation/PettingZoo) API. These environments used to be included in PettingZoo itself, but have been moved here to exist independently. They are being regularly maintained and will receive bug fixes, support new versions of Python, etc. Development used to take place at `github.com/Farama-Foundation/MAgent` but was moved to [github.com/Farama-Foundation/MAgent2](https://github.com/Farama-Foundation/MAgent2) so that the distinction from the original MAgent library is clear to users.
+MAgent2 is a maintained fork of [MAgent](https://github.com/geek-ai/MAgent). Its [reference environments](https://github.com/Farama-Foundation/MAgent2/tree/main/magent2/environments) were previously distributed with [PettingZoo](https://pettingzoo.farama.org/).
 
 ## Installation
-Install using pip: `pip install magent2`. See [docs](https://magent2.farama.org/) for usage information.
+```bash
+pip install magent2
+```
 
-## References
+## Citation
 ```
 @inproceedings{zheng2018magent,
   title={MAgent: A many-agent reinforcement learning platform for artificial collective intelligence},
@@ -30,7 +36,7 @@ Install using pip: `pip install magent2`. See [docs](https://magent2.farama.org/
 }
 ```
 
-If you wish to cite this repo with it's modifications specifically, please cite:
+To cite this repository and its modifications, use:
 
 ```
 @misc{magent2020,
