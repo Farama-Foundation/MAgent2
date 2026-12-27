@@ -29,7 +29,7 @@ classifiers = [
 dependencies = [
     "farama-notifications>=0.0.1",
     "gymnasium>=1.1.0",
-    "numpy>=1.21.0",
+    "numpy>=2.0",
     "pygame-ce>=2.1.0",
     "pettingzoo>=1.27.0",
 ]
