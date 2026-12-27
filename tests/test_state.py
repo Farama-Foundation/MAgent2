@@ -5,6 +5,20 @@ import pettingzoo
 import magent2  # noqa: F401 - registers the environments with PettingZoo
 
 
+def test_state_obstacles_follow_reset():
+    """The global obstacle channel should match the map generated for each episode."""
+    env = pettingzoo.make("parallel", "magent2/adversarial_pursuit-v5", map_size=20)
+    try:
+        for seed in (2, 3, 2):
+            env.reset(seed=seed)
+            walls = set(map(tuple, env.env._get_walls_info()))
+            obstacles = env.state()[:, :, 0]
+            assert set(zip(*obstacles.nonzero())) == walls
+            assert (obstacles == 1).sum() == len(walls)
+    finally:
+        env.close()
+
+
 def test_state_after_a_group_is_wiped_out():
     """state() works once a whole group has died.
 
