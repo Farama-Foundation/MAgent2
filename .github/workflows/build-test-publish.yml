@@ -94,7 +94,7 @@ jobs:
     steps: &build_wheel_steps
     - uses: actions/checkout@v7
     - name: Build ${{ matrix.platform-name }} wheels
-      uses: pypa/cibuildwheel@v4.4.0
+      uses: pypa/cibuildwheel@v4.4
       env:
         CIBW_BUILD: cp${{ matrix.python }}-${{ matrix.wheel-platform }}
         CIBW_ARCHS: auto
@@ -222,7 +222,7 @@ jobs:
         architecture: ${{ matrix.architecture }}
 
     - name: Add MSBuild to PATH
-      uses: microsoft/setup-msbuild@v3.0.0
+      uses: microsoft/setup-msbuild@v3
 
     - name: Build wheel
       working-directory: ${{env.GITHUB_WORKSPACE}}
@@ -304,4 +304,4 @@ jobs:
         merge-multiple: true
 
     - name: Publish to PyPI
-      uses: pypa/gh-action-pypi-publish@release/v1
+      uses: pypa/gh-action-pypi-publish@v1.14.3
