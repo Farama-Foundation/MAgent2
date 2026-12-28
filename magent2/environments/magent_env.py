@@ -93,9 +93,7 @@ class magent_parallel_env(ParallelEnv):
             for agent, space in self.observation_spaces.items()
         }
         self.base_state = np.zeros(self.state_space.shape, dtype="float32")
-        walls = self.env._get_walls_info()
-        wall_x, wall_y = zip(*walls)
-        self.base_state[wall_x, wall_y, 0] = 1
+        self._update_obstacle_map()
         self.render_mode = render_mode
         self._renderer = None
         self.frames = 0
@@ -166,8 +164,14 @@ class magent_parallel_env(ParallelEnv):
         self.env.reset()
         self.frames = 0
         self.generate_map()
+        self._update_obstacle_map()
         self.team_sizes = [self.env.get_num(handle) for handle in self.handles]
         return self._compute_observations(), {agent: {} for agent in self.agents}
+
+    def _update_obstacle_map(self):
+        self.base_state[:, :, 0] = 0
+        wall_x, wall_y = self.env._get_walls_info().T
+        self.base_state[wall_x, wall_y, 0] = 1
 
     def _compute_observations(self):
         observes = [None] * self.max_num_agents
