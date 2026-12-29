@@ -7,9 +7,12 @@ import pytest
 import magent2  # noqa: F401 - registers the environments with PettingZoo
 
 
-def test_state_obstacles_follow_reset():
+@pytest.mark.parametrize(
+    "env_id", ["magent2/adversarial_pursuit-v6", "magent2/tiger_deer-v6"]
+)
+def test_state_obstacles_follow_reset(env_id):
     """The global obstacle channel should match the map generated for each episode."""
-    env = pettingzoo.make("parallel", "magent2/adversarial_pursuit-v5", map_size=20)
+    env = pettingzoo.make("parallel", env_id, map_size=20)
     try:
         for seed in (2, 3, 2):
             env.reset(seed=seed)
@@ -29,7 +32,7 @@ def test_state_after_a_group_is_wiped_out():
     raise a ValueError on the empty tiger group at that point.
     """
     env = pettingzoo.make(
-        "parallel", "magent2/tiger_deer-v5", map_size=12, max_cycles=500
+        "parallel", "magent2/tiger_deer-v6", map_size=12, max_cycles=500
     )
     env.reset(seed=0)
     steps = 0
@@ -54,7 +57,7 @@ def test_state_extra_features_with_an_uncontrolled_group(minimap_mode):
     """In gather the food is a group in state() but has no agents in the env."""
     env = pettingzoo.make(
         "parallel",
-        "magent2/gather-v6",
+        "magent2/gather-v7",
         extra_features=True,
         minimap_mode=minimap_mode,
     )

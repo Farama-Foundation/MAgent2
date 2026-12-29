@@ -10,12 +10,12 @@ from magent2.c_lib import _LIB
 
 
 ENVIRONMENT_IDS = (
-    "adversarial_pursuit-v5",
+    "adversarial_pursuit-v6",
     "battle-v5",
     "battlefield-v6",
     "combined_arms-v7",
-    "gather-v6",
-    "tiger_deer-v5",
+    "gather-v7",
+    "tiger_deer-v6",
 )
 
 
