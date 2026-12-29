@@ -25,12 +25,12 @@ accept the same environment options.
 
 | Environment | ID |
 | --- | --- |
-| [Adversarial Pursuit](../environments/adversarial_pursuit.md) | `magent2/adversarial_pursuit-v5` |
+| [Adversarial Pursuit](../environments/adversarial_pursuit.md) | `magent2/adversarial_pursuit-v6` |
 | [Battle](../environments/battle.md) | `magent2/battle-v5` |
 | [Battlefield](../environments/battlefield.md) | `magent2/battlefield-v6` |
 | [Combined Arms](../environments/combined_arms.md) | `magent2/combined_arms-v7` |
-| [Gather](../environments/gather.md) | `magent2/gather-v6` |
-| [Tiger Deer](../environments/tiger_deer.md) | `magent2/tiger_deer-v5` |
+| [Gather](../environments/gather.md) | `magent2/gather-v7` |
+| [Tiger Deer](../environments/tiger_deer.md) | `magent2/tiger_deer-v6` |
 
 ## Interaction Workflow
 
@@ -93,6 +93,18 @@ random_demo(env, render=True, episodes=1)
 For more details on the API components, see the [PettingZoo Basic Usage page](https://pettingzoo.farama.org/content/basic_usage/).
 
 ## Reproducibility
+
+To reproduce global states from [MAgent2 0.4.0](https://github.com/Farama-Foundation/MAgent2/releases/tag/0.4.0),
+pin `magent2==0.4.0` and use the previous IDs below. Even with the same seed
+and actions, a centralized critic that reads `state()` can now see different inputs.
+
+* In `magent2/gather-v6`, action features could overwrite omnivore presence
+  and HP when `extra_features=True`. Gather v7 keeps those channels separate
+  ([#154](https://github.com/Farama-Foundation/MAgent2/pull/154)).
+* In `magent2/adversarial_pursuit-v5` and `magent2/tiger_deer-v5`, the obstacle
+  channel could show the map from environment creation. Both v6 environments
+  refresh that channel on every `reset()`
+  ([#157](https://github.com/Farama-Foundation/MAgent2/pull/157)).
 
 To replay an experiment from [MAgent2 0.3.5](https://github.com/Farama-Foundation/MAgent2/releases/tag/0.3.5),
 pin `magent2==0.3.5` and use the original versioned imports. With the IDs above,
